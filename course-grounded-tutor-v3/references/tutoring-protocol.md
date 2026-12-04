@@ -2,7 +2,7 @@
 
 ## Learning Cycle
 
-Read the validated teaching blueprint, pacing protocol, exercise protocol, and locked subject profile before teaching. Use this cycle for one coherent knowledge point:
+Load the validated lesson runtime, pacing protocol, exercise protocol, and locked subject profile once per session as defined in `runtime-teaching-loop.md`. For later points with the same runtime identity, read only the current point slice and unresolved learner evidence. Use this cycle for one coherent knowledge point:
 
 1. Compact numeric progress, such as `3/12`.
 2. Point objective and boundary.
@@ -33,6 +33,7 @@ Do not add a second readiness quiz, checkpoint quiz, recap quiz, or `continue?` 
 - Label dense tables as teaching, summary, reference, or example tables and state what the learner should do with them. A table cell is not a complete explanation.
 - Show validated graphs, diagrams, process flows, interfaces, code output, or layout-dependent tables before asking the user to reason from them.
 - Do not let internal bookkeeping, file updates, or compliance narration interrupt the teaching explanation.
+- Do not reopen every source, protocol, historical contract, or complete note file on each point when the validated runtime identity is unchanged.
 
 ## Formula Teaching
 
@@ -85,7 +86,11 @@ A repair explanation never counts as successful remediation by itself.
 
 Stop immediately when the user signals fatigue, anger, pause, session completion, or excessive load. Do not add questions or a continuation prompt. Record the last stable point, unresolved relation, and exact next recovery step.
 
-Repeated objections to question volume, increasingly short answers, or repeated reports of sudden content are load signals. Reduce explanation length and audit the remaining plan; do not compensate by adding more checks.
+Repeated objections to question volume or sudden content trigger the workload audit in `learning-pacing-protocol.md`. Reduce repetition and unnecessary quiz stops while retaining the explanatory bridges. Short letter answers are expected in choice mode and are not by themselves fatigue evidence.
+
+## Publish Once
+
+Follow the Turn Delivery And Answer Binding section in `SKILL.md`. Prepare the complete explanation, worked example, and validated exercise before publishing them together once. Commentary is for brief status updates. Before marking, establish the exercise the learner actually saw; an ambiguous queued answer is not learner error. Ask for attribution once and stop repeating the clarification if identical text arrives again.
 
 ## Output Stability
 

@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [User-Selected Capture](#user-selected-capture)
 - [Four Note Types](#four-note-types)
 - [Course Map](#course-map)
 - [Study Notes](#study-notes)
@@ -14,9 +15,28 @@
 - [Read-Only Note Audit](#read-only-note-audit)
 - [Update Policy](#update-policy)
 
+## User-Selected Capture
+
+The learner chooses what belongs in their notes. Capture only text they highlighted, underlined, selected, quoted for saving, or explicitly asked to record. Treat an explicit note request as a selection of its stated scope, not permission to summarize the entire course. Finishing a point, correcting an error, finding an exam topic, or using a good teaching image does not independently authorize a note entry.
+
+Accept visible chat selections, annotated PDFs, screenshots of markings, or pasted excerpts. Use the selected range and its source/turn/page locator. If the host does not expose a selection, ask for the excerpt or marked screenshot once; never claim to have read invisible highlights. If an annotation is unreadable or its boundary matters, ask rather than guess. Preserve already visible selections across context recovery.
+
+For each selected entry:
+
+1. Verify its meaning against the surrounding course material. Group related selections and remove duplication without losing qualifications or the learner's correct wording.
+2. Write a concise, readable entry in the locked note language. Distinguish the selected core from **Necessary supplement**; add only prerequisites, a short example, corrected misunderstanding, formula context, or a useful visual needed to understand that core. Do not expand it into an unrequested lesson summary.
+3. Preserve complete selected formulas and relevant symbol meanings, units, assumptions and operations in course notation. Add unselected parts of a formula only when required to make the selected expression correct and intelligible, not a whole-course formula inventory.
+4. Bold the core conclusion and every condition, negation or exception needed to interpret it correctly. Use **Must remember** only for genuinely identified memory targets. Keep other supporting prose readable without bolding every paragraph.
+5. If a source crop or generated figure materially improves understanding or recall of this selected content, add it without requiring a separate image request. Pass all three independent figure checks, embed it directly with its source/type and a short caption, and register its delivery. Do not add decorative images or unrelated topics.
+6. Save the selection provenance under `memory/note-selections/` using `assets/note-selection.json.template`. Use `scripts/upsert_study_note.py --selection-file <receipt.json>` for a point-note update; merge with existing selections in that point before replacing its managed block. Preserve old entries and user edits. A receipt records the learner's actual selection/request, not an invented authorization.
+
+If the selected wording is incorrect, make the correction explicit and distinguish the learner's old statement from the correct course explanation. Mark a related genuine wrong-answer point in red and bold as specified in `note-emphasis-protocol.md`; never leave the false statement as the emphasized takeaway.
+
+Progress, source registration, course-map navigation, teaching evidence and genuine misconception memory continue automatically in `memory/` and indexes. They are not learner-note capture. Keep new explanation/worked-example evidence in `memory/teaching-evidence.md` (or exact delivered-turn locators), so exercise gates do not force automatic study notes. Existing note evidence remains valid; do not rewrite old blueprints solely to change locators. Missing highlights never block teaching or imply lack of mastery.
+
 ## Four Note Types
 
-Maintain four user-visible note surfaces:
+Retain these user-visible surfaces; populate study/exam notes only from selections or explicit requests:
 
 ```text
 notes/course-map.md
@@ -71,9 +91,9 @@ A temporary `Restart Status` or `Migration Status` section may appear during rec
 Rules:
 
 - Write in `note_language`.
-- Be concise, but do not omit non-key content entirely.
-- Explain high-priority content more fully.
-- Record every formula with course notation.
+- Be concise and selection-led; an omitted unselected topic is not a note defect or permission to fill it automatically. Teaching itself must still cover the planned course content.
+- Explain the learner's selected core sufficiently, adding only necessary context.
+- Record selected or necessary supporting formulas with course notation.
 - Explain every symbol and every non-obvious operation or transformation in each formula.
 - Include user-specific clarifications for prior misunderstandings.
 - Proactively insert useful images when they materially improve review; do not wait for the user to request them. Every image must first pass the three-pass validation in `figure-selection-rules.md`.
@@ -82,6 +102,8 @@ Rules:
 - Do not write source-only placeholders such as "Course figure: PDF p. 10" as the full content of a useful-figure note.
 - Prefer updating existing entries over appending duplicates.
 - Preserve useful course figures or AI teaching aids only when they help the user.
+- Use `scripts/upsert_study_note.py --selection-file <receipt.json>` only for selection-backed updates to an existing note surface. It replaces one managed point block atomically and preserves the rest of the file.
+- When the central index exceeds about 64 KB or contains detailed material for more than three lessons, prefer an existing linked lesson-local note surface for new detail. Keep the central file concise; size alone is a maintenance signal, not a teaching blocker.
 
 Use this shape:
 
@@ -126,19 +148,19 @@ Rules:
 - Record trigger words and conditions for selecting methods.
 - Record expected answer structures and marking points.
 - Emphasize the user's recurring exam-style errors.
-- During ordinary learning, incrementally copy complete course formulas, symbol meanings, method trigger conditions, and explicit must-memorize items into the Formula Sheet. Label them `Evidence status: course formula; exam frequency unknown` until a past paper, sample exam, marking guide, or teacher statement supplies exam-frequency evidence.
+- Do not automatically copy formulas or exam topics during learning or review. Populate this surface when the learner selects material for revision notes or explicitly requests a revision/formula sheet, within that selected scope. Keep included formulas complete; label exam frequency unknown unless school assessment evidence supports it.
 - Do not populate High-Frequency Topics, Question Patterns, marking points, or school-style claims from ordinary lecture presence alone.
 
 ## Personalized Mistake Handling
 
-When the user has misunderstood a concept, notes must include:
+When selected content concerns a misconception, or the learner explicitly asks to save its correction, include:
 
 - The user's previous incorrect thinking
 - Why it is wrong
 - The correct course-based explanation
 - A short future warning or trigger pattern
 
-This is required because users often return to their original intuition during revision.
+Record genuine misconceptions automatically in learning memory, but do not automatically copy every mistake into user notes. Correct an existing note's factual error narrowly and transparently; that maintenance does not authorize adding unrelated mistakes.
 
 ## Note Language
 
@@ -193,11 +215,11 @@ Change warning status only from learner evidence. Tutor confidence, point positi
 
 - required and unexpected central study-note top-level sections;
 - missing or out-of-project detailed-note links declared by the central index;
-- template-only exam notes and missing formula inventory;
+- empty exam-note and formula counts as descriptive information, not demands to auto-fill unselected content;
 - images across the central index and linked detailed-note surfaces that are absent from the figure register;
 - registered figures with unknown, pending, or contradictory delivery state;
 - broken Markdown image links and register entries without previews;
-- approximate study-note-set lag, using the newest central or linked surface, against session and practice evidence;
+- timestamps as descriptive information, without treating learning activity since the last selection as a note backlog;
 - personal warnings without lifecycle status;
 - course-map companion files without a declared canonical source.
 
@@ -205,17 +227,8 @@ Note warnings do not by themselves block formal teaching. Show a compact health 
 
 ## Update Policy
 
-Update notes when:
+Create or expand note content only from a learner selection or an explicit save/organize request. A standalone comment such as "that was helpful" is feedback, not a new capture request; a marked passage supplied for this workflow is already sufficient and needs no repeated confirmation. Combine multiple pending selections when requested, and remember unsaved selections without interrupting each teaching turn.
 
-- The user asks to organize, save, or write notes.
-- The user says a figure or explanation is useful.
-- A figure, chart, diagram, table, or generated teaching image has passed validation and would make the note clearer.
-- A visually dependent concept was taught with a validated figure that the user would otherwise need to reopen the source to inspect.
-- The user has a misconception that should be protected against future relapse.
-- A substantial knowledge point has been completed.
-- Exam review identifies a high-frequency topic, formula, or question pattern.
-- A substantial point introduces a course formula, symbol set, method trigger, or explicit must-memorize item; update the exam Formula Sheet incrementally while leaving exam frequency unknown.
-- A figure's delivery state changes among embedded, pending, reference-only, or archived.
-- A personal warning receives evidence that changes it from active to monitor or resolved.
+Necessary images, emphasis, source citations and explanatory supplements are included within the authorized entry; no extra authorization is required for each helpful addition. Existing-note maintenance may repair a broken link, factual error, figure state or warning status without expanding the content scope. Never delete old notes or rebuild them automatically after this policy change.
 
 When uncertain whether to overwrite, merge, or create a separate entry, ask the user with clear options.

@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.3.1
+# Course Grounded Tutor V3.8.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -6,7 +6,49 @@
 
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
-V3.3.1 prevents long-running chats from writing into migrated mirrors, standardizes one immutable blueprint per lesson, and removes legacy cumulative Point numbering from lesson-scoped plans.
+V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.8.0
+
+- **Your highlights become your notes:** select or underline what matters while learning; the agent organizes that scope instead of automatically summarizing every lesson.
+- **Just enough context:** add necessary explanations, complete included formulas, and useful cropped/generated images that pass all three checks. Preserve earlier notes.
+- **Visible essentials and corrections:** bold key conditions and conclusions; genuine wrong-answer corrections use red/bold captions where supported, with a clear bold-label fallback.
+- **Selection-backed writes:** point-note updates require a recorded user selection or explicit note request. Teaching memory remains automatic and separate; an empty revision notebook or no recent highlights is not a backlog.
+
+## What's New In V3.7.0
+
+- **Grouped practice:** related small concepts are taught in ordered subtopics and share one meaningful exercise after the complete unit.
+- **Lesson-wide workload checks:** new blueprint promotions record their real set/action totals. The default budget is 10 sets and 30 atomic actions; extended workload requires a recorded explicit learner request.
+- **No content shortcut:** source details, formulas, visuals, and teaching bridges stay intact. Untested supporting details are not certified as independently practiced.
+- **Compatible recovery:** existing ready blueprints remain readable; deliberate replanning preserves stable identities, historical evidence, and issued-question provenance.
+
+## What's New In V3.6.0
+
+- **Readable single-choice practice:** questions precede separately spaced options; the full question and local factual premise are emphasized, including conditions and negations.
+- **Private answer keys:** choice fields are validated and preserved through contract building, while the renderer withholds keys, rubrics, and teaching evidence.
+- **Evidence stays honest:** successful selections support practiced relationships without claiming unaided derivation or free-response mastery. Existing contracts keep their format.
+- **Connection checks:** verify the remote tool call and workspace binding after restarting a temporary bridge; local health alone does not prove ChatGPT is connected.
+
+## What's New In V3.5.1
+
+Full teaching is delivered once, each rendered exercise shows its immutable set ID, and ambiguous queued answers no longer trigger repeated clarification or false learner-error records. Context recovery resumes current state without replaying completed replies.
+
+## What's New In V3.5.0
+
+- **Optional heavy-analysis delegation:** a compatible `codex-with-chatgpt` bridge may analyze first-pass multi-source lesson structure, blueprint repairs, complex exam corpora, or repeated tutor failures.
+- **No per-point delegation:** routine explanations, exercises, marking, remediation, state writes, and note updates remain direct and use the prepared lesson runtime.
+- **Artifact caching:** the promoted course map, lesson blueprint, exam-pattern record, or migration artifact is reused until its source fingerprint or blueprint identity changes.
+- **Exact workspace binding:** ChatGPT may inspect only the connector for the course project that owns the canonical workspace; a connector for another repository is rejected.
+- **Graceful fallback:** missing or declined C2C setup never blocks a ready lesson and never weakens source, blueprint, exercise, or mastery gates.
+
+## What's New In V3.4.0
+
+- **Prepared lesson runtime:** validate the active lesson once per session, then load only the current point's blueprint slice.
+- **One-step contract path:** a reduced exercise specification is expanded with exact blueprint text and locators, validated, atomically promoted, and rendered in one command.
+- **Layered checks:** full workspace audits run at session and change boundaries; guarded writers validate the active evidence they own without rescanning every note and historical contract.
+- **Narrow note updates:** one managed point block can be replaced without manually rereading and rewriting a large study-note file.
+- **Teaching/maintenance separation:** a live lesson may report a validator defect but must not edit the skill or run its regression suite.
+- **Reasoning guidance:** use medium or high effort for routine validated teaching and reserve high or xhigh for preparation, migration, source conflicts, and complex exam marking.
 
 ## What's New In V3.3.1
 
@@ -214,11 +256,11 @@ The skill keeps course data in the project workspace, outside the distributable 
 
 `indexes/blueprints/manifest.json` registers lesson plans and the active lesson. `memory/learning-state.md` stores current execution. `notes/course-map.md` remains the cumulative learner-facing concept locator.
 
-Each course instance must have exactly one writable `canonical` workspace. A duplicate kept for discovery is a pointer-only `reference_mirror`; its index points to `canonical_course_dir`, and it contains no notes, contracts, figures, assignments, or progress. The resolver and audit must be rerun before durable writes so an old chat cannot keep using a path that was reclassified during migration.
+Each course instance must have exactly one writable `canonical` workspace. A duplicate kept for discovery is a pointer-only `reference_mirror`; its index points to `canonical_course_dir`, and it contains no notes, contracts, figures, assignments, or progress. Run a full resolver/audit at session start and after structural changes. Bundled writers recheck canonical role and active evidence; direct/manual writes use the lightweight write check.
 
 ## Blueprint Preflight
 
-Before the first detailed explanation, V3.3:
+Before the first detailed explanation, V3.5:
 
 1. Inspects all currently supplied slides, matching transcript passages, assessments, and existing learning evidence.
 2. Segments transcripts into usable semantic passages even when timestamps or line numbers are coarse.
@@ -226,6 +268,7 @@ Before the first detailed explanation, V3.3:
 4. Creates one lesson blueprint at a time, with terminology, formula operations, visuals, worked examples, exercise coverage, and likely load risks for every point.
 5. Runs separate source-fidelity, dependency-order, and novice-assessment audits.
 6. Validates the completed file with the bundled script.
+7. Builds a compact, hash-bound runtime so later turns read one point rather than the whole lesson plan.
 
 When only part of the course is available, the course map marks future material unavailable. A new week receives a new blueprint file; it is never appended to the preceding week's active blueprint.
 
@@ -236,7 +279,7 @@ When only part of the course is available, the course map marks future material 
 - Every requested output is an atomic action; top-level numbering does not hide subparts.
 - Every action must bind to one eligible blueprint relationship, explanation locator, worked-example locator, and rubric criterion.
 - Integrated questions require a complete worked demonstration of the integration structure, not only prior teaching of component frameworks.
-- The final question is rendered from an immutable JSON contract and displayed without additions.
+- The final question is rendered from an immutable JSON contract and displayed without additions. The routine builder copies exact relationship text and evidence locators from the blueprint, avoiding fragile manual retyping.
 - Questions may be scaffolded, but they must require reasoning rather than copying.
 - No new concept may be hidden inside a question or marking criterion.
 - Learning-mode feedback is diagnostic and normally unscored.
@@ -249,8 +292,8 @@ When only part of the course is available, the course map marks future material 
 - Visually dependent teaching triggers a course figure or clearly labeled AI teaching aid without waiting for the user to ask.
 - Every image must pass three independent checks for educational relevance, source/content fidelity, and visual usability.
 - Source screenshots are cropped to effective content.
-- Useful figures are embedded directly in notes; a “see slide” pointer is incomplete.
-- Study notes remain concise but include all course content, with important material emphasized and formulas complete.
+- Useful figures supporting selected notes are embedded directly; a “see slide” pointer is incomplete. Images still require three independent validation passes.
+- Study notes cover learner-highlighted or explicitly requested content, with necessary context, emphasized conditions, complete included formulas, and red/bold genuine-error corrections. The teaching plan, not the selected notebook, retains full course coverage.
 - Personalized warnings preserve the user's corrected mental model, not tutor-created errors.
 - Terminology-heavy topics receive concise relationship maps after teaching.
 
@@ -271,7 +314,7 @@ For cross-platform compatibility, the frontmatter intentionally stays minimal: `
 Example explicit invocation on platforms that support `$skill-name`:
 
 ```text
-Use $course-grounded-tutor-v3 to teach from these course materials.
+Use $course-grounded-tutor to teach from these course materials.
 ```
 
 Install the optional PDF figure dependency:
@@ -302,7 +345,7 @@ python scripts/validate_teaching_blueprint.py \
   --progress 2/10 --promote --activate --report text
 ```
 
-Resolve a path immediately before teaching or writing:
+Resolve and fully audit a path at session start:
 
 ```bash
 python scripts/resolve_course_workspace.py \
@@ -310,7 +353,26 @@ python scripts/resolve_course_workspace.py \
   --require-ready
 ```
 
-Audit a course before formal teaching:
+Prepare the active lesson once, then retrieve one point at a time:
+
+```bash
+python scripts/prepare_lesson_runtime.py build \
+  --course-dir .ai-course-tutor/courses/example-course-2026-s1
+
+python scripts/prepare_lesson_runtime.py show \
+  --course-dir .ai-course-tutor/courses/example-course-2026-s1 \
+  --point-id week-03-p02
+```
+
+Before a direct/manual course-owned write that has no guarded writer:
+
+```bash
+python scripts/resolve_course_workspace.py \
+  --course-dir .ai-course-tutor/courses/example-course-2026-s1 \
+  --write-check
+```
+
+Request a detailed standalone audit report when troubleshooting or reviewing maintenance signals:
 
 ```bash
 python scripts/audit_course_workspace.py \
@@ -325,7 +387,16 @@ python scripts/audit_course_workspace.py \
   --workspace /project-b/.ai-course-tutor
 ```
 
-Validate and render an exercise before showing it:
+Build, promote, and render a routine exercise in one command:
+
+```bash
+python scripts/build_exercise_contract.py \
+  --course-dir .ai-course-tutor/courses/example-course-2026-s1 \
+  --spec exercise-spec.json \
+  --progress 2/10 --promote --render
+```
+
+Start from `assets/exercise-spec.json.template`. The lower-level validate/render pair remains available for repair, migration, and validator debugging:
 
 ```bash
 python scripts/validate_exercise_contract.py \
@@ -350,6 +421,23 @@ python scripts/update_learning_state.py \
 ```
 
 Use `assets/state-update.json.template` as the starting shape. The existing CLI flag interface remains available for compatibility.
+
+Organize a visible selection or explicit request using `assets/note-selection.json.template`, saved under `memory/note-selections/`. Then update one existing learner-note surface without manually rewriting the rest:
+
+```bash
+python scripts/upsert_study_note.py \
+  --course-dir .ai-course-tutor/courses/example-course-2026-s1 \
+  --note notes/study-notes.md \
+  --point-id week-03-p02 \
+  --content-file point-note.md \
+  --selection-file memory/note-selections/point-selection.json
+```
+
+## Performance Profile
+
+The fast path changes orchestration, not teaching requirements. A routine point should normally require one point-slice read, one contract build/promote/render call, and one guarded state update. Reopen sources when exact formula, notation, quotation, visual, conflict, learner challenge, or coverage-gap verification is needed.
+
+The skill cannot force a model setting. Use `medium` or `high` reasoning for routine teaching from a ready runtime. Reserve `high` or `xhigh` for first-time course analysis, blueprint construction or repair, migration, source conflicts, and complex exam marking.
 
 Check the folder before publishing:
 

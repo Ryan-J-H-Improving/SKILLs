@@ -78,6 +78,39 @@ def parse_relation_mapping(value: str) -> dict[str, str]:
     }
 
 
+def workload_errors(global_fields: dict[str, str], records: list, *, promotion: bool) -> list[str]:
+    policy = global_fields.get("Pacing policy", "")
+    if not policy:
+        return ["New blueprint promotion requires Pacing policy: grouped-v1 and a lesson workload plan"] if promotion else []
+    if policy != "grouped-v1":
+        return ["Pacing policy must be grouped-v1"]
+    errors: list[str] = []
+    action_total = sum(len(ACTION_RELATION_RE.findall(fields.get("Exercise coverage", ""))) for _, _, _, fields in records)
+    for label, actual in [("Planned exercise sets", len(records)), ("Planned answer actions", action_total)]:
+        value = global_fields.get(label, "")
+        if not value.isdecimal() or int(value) != actual:
+            errors.append(f"{label} must equal the actual blueprint count {actual}")
+    for label in ("Grouping rationale", "Session plan"):
+        value = global_fields.get(label, "")
+        if not value or PLACEHOLDER_RE.search(value):
+            errors.append(f"{label} is required for grouped-v1")
+    if len(records) > 10 or action_total > 30:
+        consent = global_fields.get("Extended workload consent", "")
+        evidence = global_fields.get("Workload approval evidence", "").strip()
+        if consent != "explicit_user_request" or len(evidence) < 20 or PLACEHOLDER_RE.search(evidence):
+            errors.append("Lesson workload exceeds 10 exercise sets or 30 answer actions; regroup or record explicit_user_request with Workload approval evidence")
+    for number, _, _, fields in records:
+        for label in ("Subtopics", "Practice scope"):
+            value = fields.get(label, "")
+            if not value or PLACEHOLDER_RE.search(value):
+                errors.append(f"Point {number} needs {label} for grouped-v1")
+        eligible = set(parse_relation_mapping(fields.get("Eligible relationships", "")))
+        tested = {f"R{relation}" for _, relation in ACTION_RELATION_RE.findall(fields.get("Exercise coverage", ""))}
+        if eligible - tested:
+            errors.append(f"Point {number} has eligible relationships outside its planned exercise; move untargeted detail to supporting scope or add an explicit action")
+    return errors
+
+
 def point_field_records(text: str) -> list[tuple[int, int, str, dict[str, str]]]:
     points = list(POINT_RE.finditer(text))
     records: list[tuple[int, int, str, dict[str, str]]] = []
@@ -125,6 +158,7 @@ def get_point_binding(path: Path, point_id: str) -> dict[str, object] | None:
             )
         }
         return {
+            "pacing_policy": global_fields.get("Pacing policy", ""),
             "source_fingerprint": global_fields.get("Source fingerprint", ""),
             "eligible_relationships": eligible_mapping,
             "explanation_mapping": explanation_mapping,
@@ -170,6 +204,7 @@ def validate_blueprint(
         errors.append("Total knowledge points must be a positive integer")
 
     records = point_field_records(text)
+    errors.extend(workload_errors(global_fields, records, promotion=not require_ready))
     if total and len(records) != total:
         errors.append(f"Expected {total} point sections, found {len(records)}")
 
@@ -352,6 +387,8 @@ def validate_blueprint(
 
 
 def _suggestion(error: str) -> str:
+    if any(word in error for word in ("workload", "Pacing policy", "Grouping rationale", "Session plan", "Planned exercise", "Planned answer", "Subtopics", "Practice scope")):
+        return "Group related subtopics into coherent teaching units, count real answer actions, and keep the default lesson within 10 sets / 30 actions. Extended load requires a recorded explicit user request."
     if "Blueprint version" in error:
         return f"Set Blueprint version to {BLUEPRINT_VERSION}."
     if "Blueprint status" in error:

@@ -8,9 +8,13 @@ import json
 from pathlib import Path
 
 from audit_course_workspace import audit_course
+from lesson_blueprints import validate_active_lesson
+from validate_teaching_blueprint import validate_blueprint
 from workspace_common import (
+    WORKSPACE_SCHEMA_VERSION,
     WORKSPACE_ROLE_CANONICAL,
     WORKSPACE_ROLE_REFERENCE_MIRROR,
+    active_blueprint_path,
     yaml_scalar_paths,
 )
 
@@ -40,21 +44,58 @@ def resolve_course(course_dir: Path) -> tuple[Path, str, list[str]]:
     raise ValueError("workspace role path exceeds the supported mirror depth")
 
 
+def fast_write_check(course_dir: Path) -> list[str]:
+    """Check active teaching invariants without scanning notes or historical contracts."""
+    errors: list[str] = []
+    metadata = yaml_scalar_paths(course_dir / "course.yml")
+    if metadata.get("workspace_role", WORKSPACE_ROLE_CANONICAL) != WORKSPACE_ROLE_CANONICAL:
+        errors.append("resolved workspace is not canonical")
+    if metadata.get("workspace_schema_version", "") != str(WORKSPACE_SCHEMA_VERSION):
+        errors.append(
+            f"workspace schema must be {WORKSPACE_SCHEMA_VERSION}"
+        )
+    if metadata.get("workspace_migration_status", "") not in {
+        "complete",
+        "not_required",
+    }:
+        errors.append("workspace migration is incomplete")
+    errors.extend(validate_active_lesson(course_dir))
+    blueprint = active_blueprint_path(course_dir)
+    errors.extend(validate_blueprint(blueprint))
+    if metadata.get("teaching.blueprint.status", "") != "ready":
+        errors.append("course.yml teaching.blueprint.status must be ready")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--course-dir", required=True, type=Path)
     parser.add_argument("--require-ready", action="store_true")
+    parser.add_argument(
+        "--write-check",
+        action="store_true",
+        help="check only canonical, schema, migration, active manifest, and active blueprint invariants",
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
         canonical, role, warnings = resolve_course(args.course_dir)
     except ValueError as error:
         parser.error(str(error))
-    report = audit_course(canonical)
-    if args.require_ready and report["status"] != "ready":
-        parser.error(
-            f"canonical workspace is not ready: {report['status']} at {canonical}"
-        )
+    if args.write_check:
+        errors = fast_write_check(canonical)
+        report = {
+            "status": "ready" if not errors else "invalid",
+            "allowed_mode": "formal_teaching" if not errors else "limited_clarification_only",
+        }
+        if errors:
+            parser.error("canonical workspace failed write check: " + "; ".join(errors))
+    else:
+        report = audit_course(canonical)
+        if args.require_ready and report["status"] != "ready":
+            parser.error(
+                f"canonical workspace is not ready: {report['status']} at {canonical}"
+            )
     result = {
         "requested_course_dir": str(args.course_dir.resolve()),
         "canonical_course_dir": str(canonical),

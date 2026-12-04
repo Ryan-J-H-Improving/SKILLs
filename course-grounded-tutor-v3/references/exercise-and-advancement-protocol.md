@@ -49,7 +49,7 @@ A symbol glossary alone is not a construction. For a transformed expression such
 
 ### 3. Exercise Coverage And Evidence
 
-Create one post-point exercise set only after explanation and demonstration. Follow `references/exercise-contract-protocol.md` and map each atomic answer action to:
+Create one post-point exercise set after preparing the complete explanation and demonstration for publication together, or after they were delivered previously. Follow the publish-once and answer-binding rules in `SKILL.md`; actual delivered teaching controls marking. Follow `references/exercise-contract-protocol.md` and map each atomic answer action to:
 
 - the exact taught relationship it tests;
 - the required cognitive action;

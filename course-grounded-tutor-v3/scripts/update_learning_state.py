@@ -16,7 +16,7 @@ from exercise_contract import (
     validate_contract_file,
 )
 from validate_teaching_blueprint import get_point_binding, parse_fields, validate_blueprint
-from lesson_blueprints import validate_manifest
+from lesson_blueprints import validate_active_lesson
 from workspace_common import (
     BLUEPRINT_VERSION,
     WORKSPACE_SCHEMA_VERSION,
@@ -310,7 +310,7 @@ def verify_formal_blueprint(
         parser.error(
             "formal teaching is blocked: course.yml does not record a promoted blueprint"
         )
-    manifest_errors = validate_manifest(args.course_dir)
+    manifest_errors = validate_active_lesson(args.course_dir)
     if manifest_errors:
         parser.error(
             "formal teaching is blocked: lesson blueprint registry is invalid: "

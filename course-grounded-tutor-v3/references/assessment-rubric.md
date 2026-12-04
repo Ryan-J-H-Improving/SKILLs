@@ -53,6 +53,8 @@ Targeted replacement:
 
 For ordinary learning, omit the score and keep feedback proportional. Correct answers need only a concise confirmation before the next point begins.
 
+For a genuine wrong-answer relationship, use the red/bold corrected-rule caption and renderer fallback in `note-emphasis-protocol.md`. Keep the corrected meaning and essential conditions together; do not highlight an unqualified false rule. This also applies to relevant selected notes, but does not authorize an unsolicited note entry. A tutor coverage gap must not be styled as the learner's mistake.
+
 ## Targeted Remediation
 
 - Wrong formula choice: test the method-selection trigger in a new context.
