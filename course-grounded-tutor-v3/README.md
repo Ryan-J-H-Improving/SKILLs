@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.7.0
+# Course Grounded Tutor V3.8.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -7,6 +7,13 @@
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
 V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.8.0
+
+- **Your highlights become your notes:** select or underline what matters while learning; the agent organizes that scope instead of automatically summarizing every lesson.
+- **Just enough context:** add necessary explanations, complete included formulas, and useful cropped/generated images that pass all three checks. Preserve earlier notes.
+- **Visible essentials and corrections:** bold key conditions and conclusions; genuine wrong-answer corrections use red/bold captions where supported, with a clear bold-label fallback.
+- **Selection-backed writes:** point-note updates require a recorded user selection or explicit note request. Teaching memory remains automatic and separate; an empty revision notebook or no recent highlights is not a backlog.
 
 ## What's New In V3.7.0
 
@@ -285,8 +292,8 @@ When only part of the course is available, the course map marks future material 
 - Visually dependent teaching triggers a course figure or clearly labeled AI teaching aid without waiting for the user to ask.
 - Every image must pass three independent checks for educational relevance, source/content fidelity, and visual usability.
 - Source screenshots are cropped to effective content.
-- Useful figures are embedded directly in notes; a “see slide” pointer is incomplete.
-- Study notes remain concise but include all course content, with important material emphasized and formulas complete.
+- Useful figures supporting selected notes are embedded directly; a “see slide” pointer is incomplete. Images still require three independent validation passes.
+- Study notes cover learner-highlighted or explicitly requested content, with necessary context, emphasized conditions, complete included formulas, and red/bold genuine-error corrections. The teaching plan, not the selected notebook, retains full course coverage.
 - Personalized warnings preserve the user's corrected mental model, not tutor-created errors.
 - Terminology-heavy topics receive concise relationship maps after teaching.
 
@@ -415,14 +422,15 @@ python scripts/update_learning_state.py \
 
 Use `assets/state-update.json.template` as the starting shape. The existing CLI flag interface remains available for compatibility.
 
-Update one existing learner-note surface without manually rewriting the rest:
+Organize a visible selection or explicit request using `assets/note-selection.json.template`, saved under `memory/note-selections/`. Then update one existing learner-note surface without manually rewriting the rest:
 
 ```bash
 python scripts/upsert_study_note.py \
   --course-dir .ai-course-tutor/courses/example-course-2026-s1 \
   --note notes/study-notes.md \
   --point-id week-03-p02 \
-  --content-file point-note.md
+  --content-file point-note.md \
+  --selection-file memory/note-selections/point-selection.json
 ```
 
 ## Performance Profile

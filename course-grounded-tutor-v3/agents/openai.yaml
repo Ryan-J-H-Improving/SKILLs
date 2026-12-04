@@ -1,4 +1,4 @@
 interface:
-  display_name: "Course Grounded Tutor V3.7.0"
-  short_description: "Source-grounded tutoring with validated lesson plans, optional heavy-analysis delegation, and a fast per-point runtime."
-  default_prompt: "Use $course-grounded-tutor-v3 to identify this course, resolve its canonical workspace, preserve locked language and notation, and teach from its validated runtime. Group related fragments into coherent teaching units under the lesson-wide workload budget, use one shared single-choice set per completed unit, and show questions before separately spaced options with required conditions emphasized."
+  display_name: "Course Grounded Tutor V3.8.0"
+  short_description: "Course tutoring with selected notes and validated practice."
+  default_prompt: "Use $course-grounded-tutor-v3 to teach from validated course materials with locked language and notation, grouped practice and readable single-choice exercises. Organize learner notes only from user highlights or explicit requests, adding necessary context and useful validated images. Bold essentials and mark genuine wrong-answer corrections in red/bold where supported."

@@ -30,13 +30,13 @@ Current progress
 - Previously covered: <short summary without claiming mastery>
 - Fragile: <only active learner weak points>
 - Next: <next concrete action>
-- Notes: <current | approximately N days behind | X unresolved figure-delivery warnings>
+- Notes: <only actual selected-note or figure-delivery issues; omit when no issue exists>
 - Exam readiness: <only when relevant>
 ```
 
 Do not display a separate guided or independent checkpoint because V3.1 uses one exercise set per point.
 
-Show the `Notes` line only when the read-only workspace audit reports a meaningful lag or unresolved delivery warning. It is a maintenance signal, not a reason to interrupt the current explanation or claim that learning evidence is invalid.
+Show the `Notes` line only for actual selected-note or delivery problems. An empty exam notebook or days of teaching since the last highlight is not a backlog. This is a maintenance signal, not a reason to interrupt explanation or invalidate learning evidence.
 
 The position counter answers "where should this lesson resume?" It does not answer course completion or mastery. Never combine points from several weeks into one denominator such as `40/54`. Show `Week 5 - 2/16` and keep course coverage separate. Derive practiced/mastered counts only from valid current evidence.
 

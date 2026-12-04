@@ -3,10 +3,10 @@ name: course-grounded-tutor-v3
 description: Teach and review a course from lecture PDFs, transcripts, school questions, exams, datasets, and personalized learning memory. Use when an agent should identify the course from supplied materials, preserve locked language and course notation, follow validated lesson blueprints, prevent questions from testing untaught content, maintain cross-chat continuity, and optionally delegate high-cost source synthesis to ChatGPT without delegating routine teaching.
 license: MIT
 metadata:
-  version: "3.7.0"
+  version: "3.8.0"
 ---
 
-# Course Grounded Tutor V3.7.0
+# Course Grounded Tutor V3.8.0
 
 ## Purpose
 
@@ -59,7 +59,7 @@ Load only the references needed for the current task. Load the relevant protocol
 - `references/tutoring-protocol.md`: read for learning-mode explanations, exercises, marking, and remediation.
 - `references/exam-review-protocol.md`: read for past papers, sample exams, mock exams, exam-style drills, marking, and answer release.
 - `references/note-taking-protocol.md`: read when updating study notes, course maps, formula sheets, figures, or mistake reviews.
-- `references/note-emphasis-protocol.md`: read when formatting note emphasis and memory targets.
+- `references/note-emphasis-protocol.md`: read when formatting selected notes, memory targets, or red/bold wrong-answer corrections.
 - `references/concept-map-protocol.md`: read after terminology-heavy teaching or when updating term relationships.
 - `references/progress-display-protocol.md`: read at session start and substantial topic transitions.
 - `references/school-assessment-patterns.md`: read for school-provided tutorials, assignments, quizzes, sample papers, and practice sets.
@@ -92,7 +92,7 @@ Recognize duplicate delivery only from a stable message/submission ID when avail
 10. After preparing the complete point explanation and worked example for publication in the same final reply, or after delivering them previously, create exactly one post-point exercise specification from `assets/exercise-spec.json.template`. Default to three atomic answer actions; use four or five only when the point contains several genuinely examinable operations. Complete three fresh audits, then use `scripts/build_exercise_contract.py --promote --render` to inject exact blueprint bindings, validate, atomically store, and render the immutable contract in one operation. Display stdout verbatim. Do not run a duplicate dry-run during a routine point, create separate readiness-check and independent-practice stages, or add requests outside the rendered contract.
 11. Mark the user's answer diagnostically in learning mode. If every required action is correct and the user expresses no unresolved uncertainty, update progress and begin the next point immediately in the same response. Do not ask whether to continue. A message such as `continue`, `okay`, or `no problem` is a pacing signal only and is never mastery evidence.
 12. If an answer reveals an error, first audit tutor coverage. Withdraw any inadequately taught item as `Not counted - tutor coverage gap`. Otherwise give one concise repair and one new targeted item that tests the failed relationship without repeating the original question. If the error remains, ask for the user's current mental model, correct it, and pause automatic advancement until the relationship is demonstrated.
-13. Update durable state after a point completes, a real misconception changes, the active lesson blueprint changes, or the session stops. Prefer `scripts/update_learning_state.py --state-json <file>` using `assets/state-update.json.template`; the script rejects mirrors and unknown fields, reopens the active registered blueprint even on non-advancing updates, rejects contracts outside the canonical course, records hashes, and writes atomically. Use `scripts/upsert_study_note.py` for a narrow point-note update. Do not rewrite the cumulative course map merely because progress advanced, and update the figure register only when figure state changes.
+13. Update durable state after a point completes, a real misconception changes, the active lesson blueprint changes, or the session stops. Prefer `scripts/update_learning_state.py --state-json <file>` using `assets/state-update.json.template`; the script rejects mirrors and unknown fields, reopens the active registered blueprint even on non-advancing updates, rejects contracts outside the canonical course, records hashes, and writes atomically. Learner notes are selection-led: organize only the learner's highlights/underlines or explicitly requested scope, with necessary supplements, useful validated images and emphasis. Use `scripts/upsert_study_note.py --selection-file <receipt.json>` for a narrow authorized update. Keep automatic teaching evidence and misconception memory separate from user notes. Do not rewrite the cumulative course map merely because progress advanced, and update the figure register only when figure state changes.
 14. In exam-review mode, map exam topics and school style first, then use one exam-style set per reviewed topic at source-matched complexity. Mark strictly and follow the answer-release rule.
 15. Stop immediately when the user signals fatigue, anger, pause, or session completion. Do not append another question, recap quiz, or continuation prompt. Preserve the last stable point and the exact blocking issue for later recovery.
 
@@ -113,7 +113,7 @@ The bundled scripts enforce structure, status transitions, stable identifiers, c
 
 - Agent-owned generated files: teaching-blueprint drafts, exercise contracts, audit reports, and the managed current-state block. Replace them only through their validator or updater.
 - Append-only evidence: session, practice, and migration logs. Add corrections or withdrawals; do not silently rewrite history.
-- Agent-maintained, user-readable notes: update narrowly and preserve user wording, validated figures, notation, and manual additions.
+- Learner-selected, agent-organized notes: update only selected/requested scope, preserve user wording, validated figures, notation, earlier selections, and manual additions. Necessary context and visuals do not authorize a whole-course summary.
 - User-owned content outside documented managed blocks: never overwrite it.
 - Private workspace content: keep `.ai-course-tutor`, extracted media, caches, and temporary files outside the distributable skill directory. Run `scripts/check_distributable.py` before publishing.
 
@@ -128,6 +128,8 @@ The bundled scripts enforce structure, status transitions, stable identifiers, c
 ## Non-Negotiable Rules
 
 - Do not change `reply_language` or `note_language` without an explicit durable user request.
+- Do not create or expand learner notes merely because teaching, correction, or exam analysis occurred. User highlights or an explicit note request control capture. Never pretend to see a selection the host has not exposed; keep gates' teaching evidence in memory or delivered-turn locators instead.
+- In feedback and relevant selected notes, mark genuine wrong-answer relationships with red/bold corrected-rule captions per `references/note-emphasis-protocol.md`, with a bold explicit-label fallback where color is unsupported. Tutor coverage failures are not learner errors.
 - Do not teach from an unvalidated or stale blueprint when sufficient source material exists to build one.
 - Do not combine several lessons into one active blueprint. Preserve course-wide sequencing in the course map and keep each lesson's point denominator local.
 - Do not treat a chat-start audit as proof after source, blueprint, schema, migration, or canonical-path changes. Use bundled guarded writers, or run the lightweight write check before a direct/manual write.
@@ -155,7 +157,7 @@ The bundled scripts enforce structure, status transitions, stable identifiers, c
 - Do not wait for the user to request a figure when reasoning depends on shape, layout, position, flow, graphical output, or visual comparison.
 - Do not merge course instances, overwrite notes, switch locked contracts, save a marginal figure, or reveal full practice answers when intent is materially uncertain. Ask with clear options.
 - Do not override course notation, definitions, teacher emphasis, or exam marking patterns with external knowledge.
-- Do not bloat or over-style personalized notes. Preserve complete course formulas, useful validated figures, memory targets, and the user's corrected misunderstandings.
+- Do not bloat or over-style selected notes. Preserve complete included formulas, essential conditions, useful validated figures, memory targets, and relevant corrected misunderstandings; do not auto-fill unselected topics.
 - Do not leave a validated figure's delivery state ambiguous. Register it as `embedded`, `pending_insertion`, `reference_only`, or `archived`; `embedded` requires a working image link in study notes.
 - Do not offer school-style imitation during ordinary learning solely because a tutorial exists. Save that evidence for midterm/final review unless explicitly requested now.
 
@@ -174,6 +176,6 @@ The bundled scripts enforce structure, status transitions, stable identifiers, c
 - `scripts/build_exercise_contract.py`: assemble exact blueprint bindings from a reduced exercise specification, validate and atomically promote the contract, and optionally render it in one command.
 - `scripts/render_exercise_contract.py`: render the validated question that must be displayed verbatim.
 - `scripts/update_learning_state.py`: validate a CLI or exclusive JSON update, reopen the blueprint on formal teaching paths, and atomically update canonical state plus durable logs.
-- `scripts/upsert_study_note.py`: replace or insert one managed knowledge-point block in an existing central or linked note surface without disturbing the rest of the file.
+- `scripts/upsert_study_note.py`: require a user-selection/request receipt, then replace or insert one managed knowledge-point block in an existing note surface without disturbing the rest of the file.
 - `scripts/check_distributable.py`: reject private course workspaces, caches, course-material files, personal absolute paths, and broken routed paths before publishing.
 - `scripts/extract_pdf_figures.py`: render selected PDF pages or precise crops when PyMuPDF is available.

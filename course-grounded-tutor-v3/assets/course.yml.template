@@ -6,7 +6,7 @@ mirror_last_synced_at: ""
 mirror_canonical_blueprint_sha256: ""
 mirror_canonical_learning_state_sha256: ""
 mirror_mode: ""
-created_with_skill_version: "3.7.0"
+created_with_skill_version: "3.8.0"
 last_migrated_with_skill_version: ""
 workspace_audit_command: "python scripts/audit_course_workspace.py --course-dir <course-dir>"
 

@@ -44,7 +44,7 @@
 - Worked example: <new complete demonstration>
 - Eligible relationships: <R1 = canonical relationship meaning; R2 = canonical relationship meaning; continue as needed>
 - Explanation mapping: <R1 = exact learner-visible explanation locator; R2 = exact learner-visible explanation locator>
-- Demonstration mapping: <R1 = exact worked-example step or durable note locator; R2 = exact worked-example step or durable note locator>
+- Demonstration mapping: <R1 = exact worked-example step or memory/teaching-evidence.md anchor; R2 = exact worked-example step or memory/teaching-evidence.md anchor; learner-note capture is not required>
 - Exercise coverage: <A1 -> R1; A2 -> R1; A3 -> R2; use 3-5 mappings and count every requested explanation or calculation separately>
 - Question-rubric boundary: <each relationship has one explicit prompt and one matching criterion; no hidden inference or marking requirement>
 - Difficulty: <why meaningful and how it differs from worked example>

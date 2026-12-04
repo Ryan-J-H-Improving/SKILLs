@@ -9,13 +9,13 @@ This repository collects Codex skills I created from practical problems I have p
 
 | Skill | Description |
 | --- | --- |
-| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | **Recommended: V3.7.0.** Adds grouped practice and lesson-wide workload checks, readable choice exercises, validated lesson runtimes, optional high-cost ChatGPT analysis, and canonical workspace enforcement. |
+| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | **Recommended: V3.8.0.** Learner-highlighted notes with necessary context, validated images and clear error emphasis, plus grouped practice, validated runtimes and canonical workspace enforcement. |
 | [course-grounded-tutor-v2](./course-grounded-tutor-v2) | Previous V2 workflow, retained for version history and comparison. |
 | [course-grounded-tutor](./course-grounded-tutor) | Original V1 workflow, retained as the first stable release. |
 
 ## Current Release
 
-`course-grounded-tutor-v3` is the maintained version. V3.7.0 groups related concepts into coherent teaching units and checks the lesson's actual quiz workload before promotion. Routine teaching uses the validated local runtime, while optional ChatGPT delegation remains limited to expensive preparation or review. Validated artifacts are reused until their source identity changes.
+`course-grounded-tutor-v3` is the maintained version. V3.8.0 organizes user-highlighted or explicitly requested material into personalized notes instead of automatically summarizing lessons. It retains grouped practice and workload checks, validated local runtimes, and optional ChatGPT delegation limited to expensive preparation or review.
 
 ## Purpose
 

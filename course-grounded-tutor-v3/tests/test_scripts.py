@@ -626,8 +626,8 @@ x = 1
             codes = {item["code"] for item in course["issues"]}
             self.assertEqual(course["status"], "ready")
             self.assertIn("study_note_structure_drift", codes)
-            self.assertIn("exam_review_notes_template_only", codes)
-            self.assertIn("exam_formula_inventory_missing", codes)
+            self.assertNotIn("exam_review_notes_template_only", codes)
+            self.assertNotIn("exam_formula_inventory_missing", codes)
             self.assertIn("study_figure_unregistered", codes)
             self.assertIn("registered_figure_delivery_unknown", codes)
             self.assertIn("figure_registry_link_broken", codes)
@@ -848,7 +848,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.7.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.8.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
@@ -2178,6 +2178,12 @@ status:
                 "### Point note\n\nPath: `C:\\Temp\\g<1>\\5990\\x`",
                 encoding="utf-8",
             )
+            selection = course_dir / "memory" / "selected.json"
+            selection.write_text(json.dumps({
+                "schema_version": 1, "kind": "user_highlight", "locator": "visible learner turn 7",
+                "selected_text": "The marked relationship and its required condition",
+                "point_id": "week-02-point-01",
+            }), encoding="utf-8")
             for _ in range(2):
                 result = self.run_script(
                     "upsert_study_note.py",
@@ -2189,6 +2195,8 @@ status:
                     "week-02-point-01",
                     "--content-file",
                     str(content),
+                    "--selection-file",
+                    str(selection),
                     check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -2198,6 +2206,48 @@ status:
                 1,
             )
             self.assertIn(r"C:\Temp\g<1>\5990\x", text)
+
+    def test_note_capture_requires_real_selection_receipt_without_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            course = self.make_ready_course(root / ".ai-course-tutor", "selected-notes-course")
+            note = course / "notes/study-notes.md"
+            before = note.read_bytes()
+            content = root / "entry.md"
+            content.write_text("### Selected rule\n\n**Key idea:** Correct meaning.", encoding="utf-8")
+            args = ["--course-dir", str(course), "--note", str(note), "--point-id", "week-02-point-01", "--content-file", str(content)]
+            blocked = self.run_script("upsert_study_note.py", *args, check=False)
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("requires --selection-file", blocked.stderr)
+            self.assertEqual(note.read_bytes(), before)
+            selection = course / "memory/selection.json"
+            valid = {"schema_version": 1, "kind": "explicit_note_request", "locator": "learner message 8", "selected_text": "Save this corrected rule to notes", "point_id": "week-02-point-01"}
+            for wrong in ({**valid, "kind": "point_completed"}, {**valid, "selected_text": ""}, {**valid, "point_id": "different-point"}, {**valid, "schema_version": True}, {**valid, "extra": "unknown"}):
+                selection.write_text(json.dumps(wrong), encoding="utf-8")
+                result = self.run_script("upsert_study_note.py", *args, "--selection-file", str(selection), check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(note.read_bytes(), before)
+            selection.write_text(json.dumps(valid), encoding="utf-8")
+            dry = self.run_script("upsert_study_note.py", *args, "--selection-file", str(selection), "--dry-run", check=False)
+            self.assertEqual(dry.returncode, 0, dry.stderr)
+            self.assertEqual(note.read_bytes(), before)
+
+    def test_unselected_notes_are_not_an_automatic_backlog(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            course = self.make_ready_course(Path(folder) / ".ai-course-tutor", "no-highlights-course")
+            study = course / "notes/study-notes.md"
+            study.write_text("# Study Notes\n\n## Contents\n\n## Knowledge Points\n\n\\[x = y\\]\n\n## Mistake Review\n", encoding="utf-8")
+            os.utime(study, (100, 100))
+            audit = self.run_script("audit_course_workspace.py", "--course-dir", str(course), "--format", "json")
+            report = json.loads(audit.stdout)["courses"][0]
+            codes = {item["code"] for item in report["issues"]}
+            self.assertEqual(report["status"], "ready")
+            self.assertNotIn("study_notes_lagging", codes)
+            self.assertNotIn("exam_formula_inventory_missing", codes)
+            self.assertNotIn("exam_review_notes_template_only", codes)
+            self.assertEqual(report["note_health"]["capture_policy"], "user_highlights")
+            self.assertFalse(report["note_health"]["selection_backlog_assessed"])
+            self.assertGreater(report["note_health"]["study_notes"]["lag_hours"], 48)
 
     def test_audit_binds_historical_contract_to_its_registered_lesson(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

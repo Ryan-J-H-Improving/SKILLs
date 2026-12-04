@@ -62,11 +62,13 @@ The builder copies the exact course ID, lesson ID, source fingerprint, tested re
 Bundled writers recheck canonical role and the active evidence they own. Use them directly; do not precede every call with a full workspace audit.
 
 - Use `scripts/update_learning_state.py` for state, session, practice, and weak-point evidence. It validates the active manifest entry, active blueprint, and active contract before writing.
-- Use `scripts/upsert_study_note.py` to replace or insert one managed point block in an existing central or linked note surface without rereading and rewriting it by hand.
+- Capture learner notes only from highlighted/selected content or an explicit note request, following `note-taking-protocol.md`. Use `scripts/upsert_study_note.py --selection-file <receipt.json>` for that narrow update, not after every completed point.
 - Use `scripts/resolve_course_workspace.py --write-check` before a direct/manual course-owned write that has no bundled writer.
 - Rerun the full workspace audit after source, blueprint, canonical-path, schema, or migration changes; after a validation failure; or when context recovery cannot establish the session runtime identity.
 
 Keep the cumulative course map structural. Do not rewrite it merely because the current point advanced. Update it only when lesson order, point order, source links, cross-lesson dependencies, or map content changes. Update the figure register only when a figure's validation or delivery state changes.
+
+Keep required teaching evidence in memory or exact delivered-turn locators; do not create unsolicited learner notes to satisfy exercise evidence. A useful figure in chat does not itself authorize a new note topic. For a selected note entry, however, proactively embed a useful validated figure and necessary clarifications.
 
 ## Note Surface Size
 
