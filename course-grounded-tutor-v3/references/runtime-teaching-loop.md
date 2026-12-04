@@ -43,6 +43,8 @@ Teach from the returned point block and already loaded session context. Reopen t
 
 The runtime is a validated blueprint projection, not independent factual verification of a PDF or transcript.
 
+For `grouped-v1` plans, follow the unit's ordered Subtopics without inserting exercises between them. Use its one shared exercise only after every targeted relationship has been explained and demonstrated. The runtime carries the lesson's workload plan; new chats do not reset its planned quiz budget.
+
 ## Build And Display One Exercise
 
 Start from `assets/exercise-spec.json.template`. Write only the learner-facing scenario, atomic actions, summaries, rubric criteria, and three fresh audit statements. Then run one command:

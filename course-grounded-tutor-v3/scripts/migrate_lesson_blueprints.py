@@ -172,6 +172,11 @@ def split_blueprint(text: str) -> dict[str, str]:
         header = _replace_header_field(header, "Lesson ID", lesson_id)
         header = _replace_header_field(header, "Available scope", lesson_id)
         header = _replace_header_field(header, "Total knowledge points", str(total))
+        if parse_fields(header).get("Pacing policy") == "grouped-v1":
+            from validate_teaching_blueprint import ACTION_RELATION_RE
+            action_count = sum(len(ACTION_RELATION_RE.findall(parse_fields(body).get("Exercise coverage", ""))) for _, body in point_blocks)
+            header = _replace_header_field(header, "Planned exercise sets", str(total))
+            header = _replace_header_field(header, "Planned answer actions", str(action_count))
         header = _replace_header_field(header, "Last validated", "pending")
         rendered = []
         for number, (title, body) in enumerate(point_blocks, start=1):

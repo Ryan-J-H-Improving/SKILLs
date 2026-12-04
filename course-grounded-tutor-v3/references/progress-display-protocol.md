@@ -40,6 +40,8 @@ Show the `Notes` line only when the read-only workspace audit reports a meaningf
 
 The position counter answers "where should this lesson resume?" It does not answer course completion or mastery. Never combine points from several weeks into one denominator such as `40/54`. Show `Week 5 - 2/16` and keep course coverage separate. Derive practiced/mastered counts only from valid current evidence.
 
+For `grouped-v1`, label the count as teaching units, for example `Week 9 - unit 1/9`. Subtopics may have local headings but do not each imply a quiz. At lesson start or after resegmentation, show the actual planned set/action totals once. Changing the display alone must never disguise an unchanged workload.
+
 ## Numeric Consistency
 
 The denominator must come from the active registered lesson blueprint. Before display, compare it with the manifest, course map, and learning state.

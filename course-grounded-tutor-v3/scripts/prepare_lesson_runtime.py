@@ -91,6 +91,9 @@ def build_runtime(course_dir: Path) -> tuple[Path, dict[str, object]]:
         "blueprint_sha256": file_sha256(blueprint),
         "source_fingerprint": global_fields.get("Source fingerprint", ""),
         "point_count": len(points),
+        "workload_plan": {name: global_fields.get(name, "") for name in (
+            "Pacing policy", "Planned exercise sets", "Planned answer actions", "Grouping rationale", "Session plan"
+        )},
         "points": points,
     }
     destination = runtime_path(course_dir, lesson_id)

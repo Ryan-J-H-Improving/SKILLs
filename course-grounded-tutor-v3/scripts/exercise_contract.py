@@ -342,6 +342,10 @@ def validate_blueprint_binding(
     explanation_mapping = dict(binding["explanation_mapping"])
     demonstration_mapping = dict(binding["demonstration_mapping"])
     planned = dict(binding["action_mapping"])
+    if binding.get("pacing_policy") == "grouped-v1" and data.get("exercise_kind") == "learning_post_point":
+        supplied = {str(action.get("id", "")) for action in data.get("actions", []) if isinstance(action, dict)}
+        if supplied != set(planned):
+            errors.append("post-point action IDs must exactly match the blueprint plan; do not omit planned coverage or add hidden load")
     for action in data.get("actions", []):
         if not isinstance(action, dict):
             continue

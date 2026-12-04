@@ -34,6 +34,8 @@ For each source set:
 6. Identify notation collisions, overloaded symbols, hidden prerequisites, abrupt source transitions, formula transformations, and visually dependent reasoning.
 7. Design coherent knowledge points around one relationship, method, decision, or concept family. Do not use slide count as the segmentation rule.
 
+Apply the lesson workload budget in `learning-pacing-protocol.md`. In new and repaired plans, each numbered Point is a complete teaching unit with ordered `Subtopics` and a bounded `Practice scope`; related smaller concepts share that unit's single exercise. Record and verify the actual lesson-wide exercise-set and answer-action totals before promotion.
+
 ## Novice Teaching Simulation
 
 Simulate the lesson from the perspective of a learner who has not read the uploaded materials. For every planned point, answer:

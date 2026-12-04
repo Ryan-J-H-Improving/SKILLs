@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.6.0
+# Course Grounded Tutor V3.7.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -7,6 +7,13 @@
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
 V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.7.0
+
+- **Grouped practice:** related small concepts are taught in ordered subtopics and share one meaningful exercise after the complete unit.
+- **Lesson-wide workload checks:** new blueprint promotions record their real set/action totals. The default budget is 10 sets and 30 atomic actions; extended workload requires a recorded explicit learner request.
+- **No content shortcut:** source details, formulas, visuals, and teaching bridges stay intact. Untested supporting details are not certified as independently practiced.
+- **Compatible recovery:** existing ready blueprints remain readable; deliberate replanning preserves stable identities, historical evidence, and issued-question provenance.
 
 ## What's New In V3.6.0
 

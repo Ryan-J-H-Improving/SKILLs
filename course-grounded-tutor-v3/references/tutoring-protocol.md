@@ -86,7 +86,7 @@ A repair explanation never counts as successful remediation by itself.
 
 Stop immediately when the user signals fatigue, anger, pause, session completion, or excessive load. Do not add questions or a continuation prompt. Record the last stable point, unresolved relation, and exact next recovery step.
 
-Repeated objections to question volume, increasingly short answers, or repeated reports of sudden content are load signals. Reduce explanation length and audit the remaining plan; do not compensate by adding more checks.
+Repeated objections to question volume or sudden content trigger the workload audit in `learning-pacing-protocol.md`. Reduce repetition and unnecessary quiz stops while retaining the explanatory bridges. Short letter answers are expected in choice mode and are not by themselves fatigue evidence.
 
 ## Publish Once
 

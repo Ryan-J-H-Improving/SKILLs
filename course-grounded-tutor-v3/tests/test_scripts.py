@@ -37,6 +37,8 @@ def valid_blueprint(total: int = 1) -> str:
             f"""### Point {number}/{total}: Stable point {number}
 
 - Point ID: week-02-point-{number:02d}
+- Subtopics: problem, relationship, worked case
+- Practice scope: R1 through R3 only; examples are supporting context
 - Previous dependency: prior point or course entry
 - Why now: resolves the next course question
 - Course question: how this method works
@@ -70,6 +72,12 @@ def valid_blueprint(total: int = 1) -> str:
 - Available scope: Week 3 supplied materials
 - Total knowledge points: {total}
 - Last validated: 2026-08-26T10:00:00+10:00
+- Pacing policy: grouped-v1
+- Planned exercise sets: {total}
+- Planned answer actions: {total * 3}
+- Grouping rationale: one complete method per unit, supporting terms taught inside it
+- Session plan: natural section breaks; pause on learner request without adding another check
+{('- Extended workload consent: explicit_user_request' + chr(10) + '- Workload approval evidence: Synthetic explicit extended-workload request for the test fixture only') if total > 10 else ''}
 
 ## Whole-Scope Narrative
 
@@ -840,7 +848,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.6.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.7.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
@@ -1436,6 +1444,43 @@ status:
             blueprint = Path(temp_dir) / "teaching-blueprint.md"
             blueprint.write_text(valid_blueprint(2), encoding="utf-8")
             self.assertEqual(validate_blueprint(blueprint, "1/2"), [])
+
+    def test_grouped_workload_counts_real_actions_and_rejects_excess(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "blueprint.md"
+            text = valid_blueprint(11)
+            text = "\n".join(line for line in text.splitlines() if not line.startswith(("- Extended workload consent:", "- Workload approval evidence:")))
+            path.write_text(text, encoding="utf-8")
+            self.assertTrue(any("exceeds 10" in error for error in validate_blueprint(path)))
+            path.write_text(valid_blueprint(8).replace("Planned answer actions: 24", "Planned answer actions: 3"), encoding="utf-8")
+            self.assertTrue(any("actual blueprint count 24" in error for error in validate_blueprint(path)))
+            path.write_text(valid_blueprint(11), encoding="utf-8")
+            self.assertEqual(validate_blueprint(path), [])
+            path.write_text(valid_blueprint(10), encoding="utf-8")
+            self.assertEqual(validate_blueprint(path), [])
+            text = valid_blueprint(10).replace("A3 -> R3", "A3 -> R3; A4 -> R3").replace("Planned answer actions: 30", "Planned answer actions: 40")
+            path.write_text(text, encoding="utf-8")
+            self.assertTrue(any("exceeds 10" in error for error in validate_blueprint(path)))
+
+    def test_legacy_ready_is_readable_but_new_promotion_needs_workload_plan(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "blueprint.md"
+            text = valid_blueprint(1).replace("- Pacing policy: grouped-v1\n", "")
+            path.write_text(text, encoding="utf-8")
+            self.assertEqual(validate_blueprint(path), [])
+            self.assertTrue(any("requires Pacing policy" in error for error in validate_blueprint(path, require_ready=False)))
+            path.write_text(valid_blueprint(1).replace("- Subtopics: problem, relationship, worked case\n", ""), encoding="utf-8")
+            self.assertTrue(any("needs Subtopics" in error for error in validate_blueprint(path)))
+
+    def test_grouped_contract_cannot_drop_planned_actions_to_shrink_workload(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "blueprint.md"
+            text = valid_blueprint(2).replace("A3 -> R3", "A3 -> R3; A4 -> R3").replace("Planned answer actions: 6", "Planned answer actions: 8")
+            path.write_text(text, encoding="utf-8")
+            self.assertEqual(validate_blueprint(path), [])
+            self.assertTrue(any("exactly match" in error for error in validate_blueprint_binding(valid_contract(), path)))
+            path.write_text(text.replace("- Pacing policy: grouped-v1\n", ""), encoding="utf-8")
+            self.assertEqual(validate_blueprint_binding(valid_contract(), path), [])
 
     def test_blueprint_validator_rejects_coarse_transcript_and_wrong_total(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
