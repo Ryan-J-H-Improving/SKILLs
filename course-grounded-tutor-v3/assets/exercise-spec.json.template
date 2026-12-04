@@ -5,16 +5,24 @@
   "exercise_set_id": "<new immutable exercise-set ID>",
   "display": {
     "title": "Knowledge-point exercise",
-    "answer_instruction": "Answer actions 1-3 in order."
+    "answer_instruction": "Choose one option per question. Reply as 1A, 2B, 3C."
   },
   "scenario": "<facts and context only; no answer request>",
   "actions": [
     {
       "relation_id": "R1",
-      "operation": "classify",
+      "operation": "select",
+      "response_type": "single_choice",
       "stimulus": "<optional facts, data, or code>",
-      "prompt": "<one explicit answer request>",
-      "expected_response_shape": "<one answer slot>",
+      "prompt": "<one complete question asking for one choice>",
+      "options": [
+        {"id": "A", "text": "<one plausible choice>"},
+        {"id": "B", "text": "<one plausible choice>"},
+        {"id": "C", "text": "<one plausible choice>"},
+        {"id": "D", "text": "<one plausible choice>"}
+      ],
+      "answer_key": "<one correct option ID; never displayed>",
+      "expected_response_shape": "one option ID",
       "source_layer": "course_core",
       "explanation_summary": "<what was explicitly explained>",
       "worked_example_summary": "<same operation demonstrated in a different context>",

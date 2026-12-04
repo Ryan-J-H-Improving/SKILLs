@@ -17,6 +17,12 @@ Do not reread the complete skill, all protocol files, the full blueprint, all no
 
 Do not start C2C or contact ChatGPT during this fast path. A ready runtime means the expensive source-order analysis has already been persisted. Optional ChatGPT delegation belongs only to the preparation and repair boundaries defined in `chatgpt-delegation-protocol.md`.
 
+## Publish Once And Recover Without Replay
+
+Follow `SKILL.md`'s Turn Delivery And Answer Binding rules. Keep commentary to short status updates; publish the full explanation and validated exercise together once. A prepared explanation may support pre-publication contract checks, but marking must compare the exercise with the explanation actually delivered. Do not interpret contract promotion as proof of learner display.
+
+After compression or interrupted delivery, load current state and only the issued contract plus the immediately relevant prior contract if needed. Establish the last completed learner-visible reply before continuing. Do not restart or repeat a completed explanation, exercise, or answer clarification. If message identity is available, never score one submission twice. Repeated text alone does not establish duplicate delivery.
+
 ## Read One Point
 
 Before teaching the next point, run:
@@ -40,6 +46,8 @@ The runtime is a validated blueprint projection, not independent factual verific
 ## Build And Display One Exercise
 
 Start from `assets/exercise-spec.json.template`. Write only the learner-facing scenario, atomic actions, summaries, rubric criteria, and three fresh audit statements. Then run one command:
+
+Use the single-choice fields and presentation rules in `exercise-contract-protocol.md` for new sets. A short-answer contract already issued remains immutable; replace it with a new set ID if the learner asks for choice format. Do not add a second explanation question after a selection.
 
 ```bash
 python scripts/build_exercise_contract.py --course-dir <canonical-course-dir> --spec <exercise-spec.json> --progress <current/lesson-total> --promote --render

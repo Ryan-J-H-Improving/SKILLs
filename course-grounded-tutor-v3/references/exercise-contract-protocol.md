@@ -40,6 +40,16 @@ Use these exercise kinds:
 - `exam_review`: 3-15 atomic actions; preserve the school paper's complexity while maintaining evidence and rubric symmetry.
 - `cold_diagnostic`: 1-15 atomic actions, only when explicitly requested and clearly labeled unscored unless the user requests scoring.
 
+## Single-Choice Delivery
+
+New exercises default to `response_type: single_choice`. Each action supplies `options` as 3-5 objects with consecutive `id` values A, B, C, ... and distinct, nonempty single-line `text`, plus one private `answer_key` naming exactly one option. Prefer four options. Keep `operation` faithful to the taught cognitive task; a choice can test calculation or interpretation without requiring an extra written justification. `expected_response_shape` is one option ID. The single rubric criterion judges the selected option; never silently require a written reason.
+
+The renderer displays the question first, then the complete local premise, then one option per separated line. It emphasizes the entire question, shared context, local premise, and every option equally so required details are not visually demoted. Keep stored option text free of manual bold, HTML, answer ticks, or correctness annotations; the renderer applies uniform emphasis. The private key, evidence, and rubric are never rendered.
+
+Check that exactly one answer is defensible under the stated conditions, distractors use taught terms, and emphasis/length/wording does not cue the key. Vary correct-option positions without a predictable pattern. Use a new scenario or decision, not a copied example or a trivial definition match. For a long school-style scenario, preserve its context and reasoning load; changing the response format must not simplify its substance. Promoted historical contracts remain immutable and retain their original short-answer format when no `response_type` is present. Use a new set ID when replacing a pending exercise.
+
+Record choice evidence as choice-based application or recognition. Correct choices across all planned relationships can support `practiced`, but never assert unaided derivation, free-response construction, or full `mastered` from option selection alone. If the learner requests a real exam-format simulation, honor that explicit format choice and state any difference from choice-based practice.
+
 ## Atomic Action Rule
 
 An atomic action has one operation, one target relationship, one expected response slot, and one rubric criterion.
@@ -83,7 +93,7 @@ For every action:
 
 Before validation, perform three independent checks from fresh perspectives. Do not reuse the question-generation rationale as audit evidence.
 
-1. **Teaching-evidence audit:** inspect the actual learner-visible explanation and worked example for every relation ID. Durable notes may locate evidence but cannot replace missing teaching.
+1. **Teaching-evidence audit:** before publishing, inspect the exact explanation and worked example that will accompany this exercise for every relation ID; publish them together once. Before marking, verify the explanation was actually delivered. Durable notes or a prepared draft cannot replace missing learner-visible teaching.
 2. **Atomicity-and-load audit:** ignore intended difficulty and count every requested output. Split nested or compound actions and enforce the selected exercise-kind limit.
 3. **Question-rubric-symmetry audit:** compare each rendered prompt with its sole marking criterion and reject hidden requirements.
 
@@ -93,7 +103,7 @@ Record a concise, specific evidence statement for each audit. `Looks good` or `c
 
 Before displaying a question:
 
-1. Complete the explanation and worked example.
+1. Prepare the complete explanation and worked example for the same final reply, or use an explanation already delivered. Do not publish the full explanation as commentary and repeat it in the final reply.
 2. Create the reduced exercise specification, complete all three fresh audits, and do not show it yet.
 3. For a routine point, build, promote, and render it in one atomic workflow:
 
@@ -111,7 +121,7 @@ Before displaying a question:
    ```
 
 5. Do not add another question, subpart, explanation request, or scoring condition around the rendered output.
-6. Pass the same promoted contract path to `update_learning_state.py`. The updater blocks pending, scored, or advancing exercise states when the contract is missing, invalid, stale against the blueprint hash, or inconsistent with the point, source fingerprint, or exercise-set ID.
+6. Keep the rendered exercise-set ID visible. Bind learner answers by the delivery and clarification rules in `SKILL.md`; promotion alone is not display evidence. Pass the same promoted contract path to `update_learning_state.py`. The updater blocks pending, scored, or advancing exercise states when the contract is missing, invalid, stale against the blueprint hash, or inconsistent with the point, source fingerprint, or exercise-set ID.
 
 ## Failure Handling
 

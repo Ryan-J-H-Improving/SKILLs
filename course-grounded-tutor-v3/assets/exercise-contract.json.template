@@ -11,12 +11,20 @@
   "blueprint_sha256": "",
   "display": {
     "title": "Knowledge-point exercise",
-    "answer_instruction": "Answer actions 1-3 in order."
+    "answer_instruction": "Choose one option per question. Reply as 1A, 2B, 3C."
   },
   "scenario": "<facts and context only; do not hide an answer request here>",
   "actions": [
     {
       "id": "A1",
+      "response_type": "single_choice",
+      "options": [
+        {"id": "A", "text": "<choice A>"},
+        {"id": "B", "text": "<choice B>"},
+        {"id": "C", "text": "<choice C>"},
+        {"id": "D", "text": "<choice D>"}
+      ],
+      "answer_key": "<one correct ID; private>",
       "relation_id": "R1",
       "operation": "classify",
       "stimulus": "<optional local facts, data, or code>",
@@ -39,6 +47,14 @@
     },
     {
       "id": "A2",
+      "response_type": "single_choice",
+      "options": [
+        {"id": "A", "text": "<choice A>"},
+        {"id": "B", "text": "<choice B>"},
+        {"id": "C", "text": "<choice C>"},
+        {"id": "D", "text": "<choice D>"}
+      ],
+      "answer_key": "<one correct ID; private>",
       "relation_id": "R2",
       "operation": "explain",
       "stimulus": "",
@@ -61,6 +77,14 @@
     },
     {
       "id": "A3",
+      "response_type": "single_choice",
+      "options": [
+        {"id": "A", "text": "<choice A>"},
+        {"id": "B", "text": "<choice B>"},
+        {"id": "C", "text": "<choice C>"},
+        {"id": "D", "text": "<choice D>"}
+      ],
+      "answer_key": "<one correct ID; private>",
       "relation_id": "R3",
       "operation": "apply",
       "stimulus": "",

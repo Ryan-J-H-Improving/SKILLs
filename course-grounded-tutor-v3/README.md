@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.5.0
+# Course Grounded Tutor V3.6.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -7,6 +7,17 @@
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
 V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.6.0
+
+- **Readable single-choice practice:** questions precede separately spaced options; the full question and local factual premise are emphasized, including conditions and negations.
+- **Private answer keys:** choice fields are validated and preserved through contract building, while the renderer withholds keys, rubrics, and teaching evidence.
+- **Evidence stays honest:** successful selections support practiced relationships without claiming unaided derivation or free-response mastery. Existing contracts keep their format.
+- **Connection checks:** verify the remote tool call and workspace binding after restarting a temporary bridge; local health alone does not prove ChatGPT is connected.
+
+## What's New In V3.5.1
+
+Full teaching is delivered once, each rendered exercise shows its immutable set ID, and ambiguous queued answers no longer trigger repeated clarification or false learner-error records. Context recovery resumes current state without replaying completed replies.
 
 ## What's New In V3.5.0
 
@@ -289,7 +300,7 @@ For cross-platform compatibility, the frontmatter intentionally stays minimal: `
 Example explicit invocation on platforms that support `$skill-name`:
 
 ```text
-Use $course-grounded-tutor-v3 to teach from these course materials.
+Use $course-grounded-tutor to teach from these course materials.
 ```
 
 Install the optional PDF figure dependency:

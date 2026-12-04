@@ -840,7 +840,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.5.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.6.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
@@ -1480,6 +1480,66 @@ status:
         self.assertIn("1. A new course-grounded scenario.", rendered)
         self.assertNotIn("criterion", rendered)
 
+    def test_render_distinguishes_original_and_repair_without_exposing_answers(self) -> None:
+        original = valid_contract(exercise_set_id="point-2-original")
+        repair = valid_contract(exercise_set_id="point-2-repair")
+        original_render = render_contract(original)
+        repair_render = render_contract(repair)
+        self.assertIn("Exercise set: point-2-original", original_render)
+        self.assertIn("Exercise set: point-2-repair", repair_render)
+        self.assertNotEqual(original_render, repair_render)
+        self.assertEqual(original_render.count("Exercise set:"), 1)
+        for rendered in (original_render, repair_render):
+            self.assertNotIn("rubric", rendered)
+            self.assertNotIn("criterion", rendered)
+
+    def test_choice_render_places_question_before_options_and_hides_key(self) -> None:
+        contract = valid_contract()
+        action = contract["actions"][0]
+        action.update({
+            "response_type": "single_choice",
+            "prompt": "Which order meets the stated constraint?",
+            "stimulus": "Public network. Do NOT store raw records. Limit: 10 GB.",
+            "options": [
+                {"id": "A", "text": "Load then transform"},
+                {"id": "B", "text": "Transform then load"},
+                {"id": "C", "text": "Discard without transformation"},
+                {"id": "D", "text": "Compare x < y before loading"},
+            ],
+            "answer_key": "B",
+        })
+        self.assertEqual(validate_contract(contract), [])
+        rendered = render_contract(contract)
+        self.assertIn("**Which order meets the stated constraint?**", rendered)
+        self.assertIn("**Public network. Do NOT store raw records. Limit: 10 GB.**", rendered)
+        self.assertIn("**A learner must apply the completed point in a new context.**", rendered)
+        self.assertLess(rendered.index("Which order"), rendered.index("- **A. "))
+        self.assertIn("- **A. Load then transform**\n\n- **B. Transform then load**", rendered)
+        self.assertNotIn("answer_key", rendered)
+        self.assertNotIn("rubric", rendered)
+
+    def test_choice_contract_rejects_broken_keys_options_and_answer_cues(self) -> None:
+        base = {
+            "response_type": "single_choice",
+            "options": [{"id": label, "text": f"Choice {label}"} for label in "ABCD"],
+            "answer_key": "B",
+        }
+        invalid = [
+            {"answer_key": "Z"},
+            {"answer_key": ["A", "B"]},
+            {"options": base["options"][:2]},
+            {"options": [{"id": label, "text": "duplicate"} for label in "ABCD"]},
+            {"options": [{"id": label, "text": "**cue**"} for label in "ABCD"]},
+            {"options": [{"id": label, "text": "line\nbreak"} for label in "ABCD"]},
+            {"response_type": "short_answer"},
+            {"response_type": ["single_choice"]},
+        ]
+        for mutation in invalid:
+            with self.subTest(mutation=mutation):
+                contract = valid_contract()
+                contract["actions"][0].update(base | mutation)
+                self.assertTrue(validate_contract(contract))
+
     def test_exercise_contract_is_bound_to_blueprint_point_and_relationships(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             blueprint = Path(temp_dir) / "teaching-blueprint.md"
@@ -1994,6 +2054,46 @@ status:
             )
             self.assertNotEqual(immutable.returncode, 0)
             self.assertIn("promoted exercise contract is immutable", immutable.stderr)
+
+    def test_single_choice_build_promote_render_preserves_private_key(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            course_dir = self.make_ready_course(Path(temp_dir) / ".ai-course-tutor", "choice-course")
+            spec = valid_exercise_spec(exercise_set_id="choice-set")
+            for action in spec["actions"]:
+                action.update({
+                    "operation": "select",
+                    "prompt": "Which response follows the taught relationship?",
+                    "response_type": "single_choice",
+                    "options": [{"id": label, "text": f"Distinct response {label}"} for label in "ABCD"],
+                    "answer_key": "C",
+                    "expected_response_shape": "one option ID",
+                })
+            spec_path = Path(temp_dir) / "spec.json"
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            result = self.run_script(
+                "build_exercise_contract.py", "--course-dir", str(course_dir),
+                "--spec", str(spec_path), "--progress", "1/1", "--promote", "--render",
+            )
+            contract_path = course_dir / "memory" / "exercise-contracts" / "choice-set.json"
+            data = json.loads(contract_path.read_text("utf-8"))
+            self.assertEqual(validate_contract(data), [])
+            self.assertEqual(data["actions"][0]["answer_key"], "C")
+            blueprint = active_blueprint_path(course_dir)
+            rendered = self.run_script(
+                "render_exercise_contract.py", "--contract", str(contract_path),
+                "--blueprint", str(blueprint), "--progress", "1/1",
+            )
+            self.assertEqual(result.stdout, rendered.stdout)
+            self.assertNotIn("answer_key", result.stdout)
+            self.assertNotIn("teaching_evidence", result.stdout)
+            self.assertEqual(result.stdout.count("- **D. "), 3)
+            data["actions"][0]["options"][0]["id"] = "Z"
+            contract_path.write_text(json.dumps(data), encoding="utf-8")
+            rejected = self.run_script(
+                "render_exercise_contract.py", "--contract", str(contract_path),
+                "--blueprint", str(blueprint), check=False,
+            )
+            self.assertNotEqual(rejected.returncode, 0)
 
     def test_write_check_skips_unrelated_historical_contract_failures(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

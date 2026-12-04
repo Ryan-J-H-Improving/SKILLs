@@ -1,4 +1,4 @@
 interface:
-  display_name: "Course Grounded Tutor V3.5.0"
+  display_name: "Course Grounded Tutor V3.6.0"
   short_description: "Source-grounded tutoring with validated lesson plans, optional heavy-analysis delegation, and a fast per-point runtime."
-  default_prompt: "Use $course-grounded-tutor-v3 to identify this course, resolve and audit its canonical workspace once per session, optionally delegate only high-cost source synthesis or review through a correctly bound C2C connector, prepare the active lesson runtime, preserve locked language and course notation, teach one coherent point at a time, and advance only after valid evidence."
+  default_prompt: "Use $course-grounded-tutor-v3 to identify this course, resolve and audit its canonical workspace once per session, optionally delegate high-cost source synthesis through the verified project connector, preserve locked language and course notation, and teach from the prepared runtime with single-choice exercises, questions before separate options, and all required conditions emphasized."

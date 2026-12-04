@@ -49,6 +49,9 @@ ACTION_FIELDS = {
     "explanation_summary",
     "worked_example_summary",
     "rubric_criterion",
+    "response_type",
+    "options",
+    "answer_key",
 }
 
 
@@ -136,6 +139,9 @@ def build_contract(course_dir: Path, spec: dict[str, Any]) -> tuple[dict[str, An
                 },
             }
         )
+        for field in ("response_type", "options", "answer_key"):
+            if field in item:
+                built_actions[-1][field] = item[field]
     data: dict[str, Any] = {
         "contract_version": 1,
         "status": "draft",

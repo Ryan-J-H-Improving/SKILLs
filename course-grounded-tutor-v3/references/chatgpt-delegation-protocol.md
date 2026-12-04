@@ -39,6 +39,8 @@ Before first setup, disclose that an OAuth-protected read-only connector will ex
 
 Before every delegated task, verify through `workspace_info` that the connector reports the expected project root and workspace name. A connector for another repository or course is a hard mismatch. If setup is missing, broken, or declined, continue locally with the appropriate reasoning effort; do not block an otherwise ready lesson.
 
+For an existing authorized binding, check the bridge only when entering an eligible high-cost task. If it is stopped, use the C2C repair lifecycle to resume it. Temporary tunnel addresses can change after restart: compare the live URL with the URL actually shown in ChatGPT's connector settings and saved connection record. A green local `doctor` report alone is not an end-to-end check. Verify a remote `workspace_info` call and one harmless allowed read through the selected connector before declaring repair complete. Store the verified connector identity and conversation binding locally, outside the distributable skill. On failed verification, disclose that this task ran locally; do not silently imply delegation took place or repeat setup on every point.
+
 ## One-Pass Handoff
 
 Use the C2C PLAN and review state machine, but label the goal as teaching analysis. Keep the control message below 1 KB and never paste files, transcripts, PDFs, diffs, or logs into the conversation. ChatGPT must read allowed material through the bound connector.

@@ -88,6 +88,10 @@ Stop immediately when the user signals fatigue, anger, pause, session completion
 
 Repeated objections to question volume, increasingly short answers, or repeated reports of sudden content are load signals. Reduce explanation length and audit the remaining plan; do not compensate by adding more checks.
 
+## Publish Once
+
+Follow the Turn Delivery And Answer Binding section in `SKILL.md`. Prepare the complete explanation, worked example, and validated exercise before publishing them together once. Commentary is for brief status updates. Before marking, establish the exercise the learner actually saw; an ambiguous queued answer is not learner error. Ask for attribution once and stop repeating the clarification if identical text arrives again.
+
 ## Output Stability
 
 Keep the locked structure across turns. Change it only when the user explicitly requests a durable change, the mode changes, or sustained course evidence shows the profile is unsuitable.

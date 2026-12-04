@@ -3,10 +3,10 @@ name: course-grounded-tutor-v3
 description: Teach and review a course from lecture PDFs, transcripts, school questions, exams, datasets, and personalized learning memory. Use when an agent should identify the course from supplied materials, preserve locked language and course notation, follow validated lesson blueprints, prevent questions from testing untaught content, maintain cross-chat continuity, and optionally delegate high-cost source synthesis to ChatGPT without delegating routine teaching.
 license: MIT
 metadata:
-  version: "3.5.0"
+  version: "3.6.0"
 ---
 
-# Course Grounded Tutor V3.5.0
+# Course Grounded Tutor V3.6.0
 
 ## Purpose
 
@@ -68,6 +68,16 @@ Load only the references needed for the current task. Load the relevant protocol
 - `references/memory-schema.md`: read before updating learning state, practice history, weak points, or cross-chat continuity.
 - `references/assessment-rubric.md`: read before marking answers or creating targeted remediation.
 
+## Turn Delivery And Answer Binding
+
+Use single-choice exercises by default, including targeted replacements, unless the learner explicitly requests another format. Put each complete question before its options, display options on separate lines with blank-line separation, and emphasize the full question and every required factual condition. Include negations, units, constraints, and time/order qualifiers in that emphasis; do not make an unbolded clause essential to the answer. Keep all options visually equivalent and withhold the answer key. See `references/exercise-contract-protocol.md` for the stored choice schema and evidence boundary.
+
+Deliver each complete explanation, worked example, and exercise once in the final reply. Commentary may give a short status update when needed; do not teach the point or repeat the full marking there and again in the final reply. Prepare and validate the exercise against the planned explanation before publishing that explanation and the exercise together. Actual learner-visible coverage still controls subsequent marking.
+
+Before scoring a short answer, bind it to the exercise the learner actually saw using the displayed exercise-set ID, an explicit learner reference, or reliable turn/queue evidence. Contract promotion or arrival after a new question does not by itself prove the new question was visible when the answer was submitted. Never select a question set because its answer key happens to match the reply. If the binding is genuinely ambiguous, ask once using short human-readable topic labels; do not require another unexplained letter. A repeated identical answer after that clarification is an unresolved delivery problem, not a fresh failed attempt: preserve progress, record no learner weakness, and pause scoring until one explicit set/topic reference resolves it. Do not ask the same clarification again or create more remediation.
+
+Recognize duplicate delivery only from a stable message/submission ID when available; identical answer text alone is not a duplicate. A resolved old answer must not reopen its exercise. Treat a queued `continue` as pacing only: reload current state, respect a recorded stop or repair boundary, and never replay the previous full reply.
+
 ## Core Workflow
 
 1. Identify the course from uploaded materials without requiring the user to name it. Use filenames, metadata, headers, course codes, titles, lecturers, terms, transcript references, exam headers, and terminology fingerprints. When a consequential decision remains uncertain, present 2-3 clear options instead of guessing.
@@ -79,7 +89,7 @@ Load only the references needed for the current task. Load the relevant protocol
 7. Ground substantial claims in registered course sources. Slides define official notation and formal content; transcripts supply the lecturer's explanation sequence and emphasis; exams and school questions supply assessment evidence. Restore the transcript bridge when slides are terse. If both sources jump, add only a clearly labeled minimal `AI-added bridge`.
 8. Teach one coherent knowledge point at a time using the locked subject profile. Explain the problem it solves, connection to the previous point, course-core terms, relationships, notation, worked reasoning, and validated visual when visually dependent.
 9. For formulas, construct meaning before compression into notation: identify the objects, fix what varies and what stays fixed, establish relationships, explain every operation or transformation in dependency order, then show the complete course formula and demonstrate it. A symbol list alone does not pass this gate.
-10. After the point is fully taught, create exactly one post-point exercise specification from `assets/exercise-spec.json.template`. Default to three atomic answer actions; use four or five only when the point contains several genuinely examinable operations. Complete three fresh audits, then use `scripts/build_exercise_contract.py --promote --render` to inject exact blueprint bindings, validate, atomically store, and render the immutable contract in one operation. Display stdout verbatim. Do not run a duplicate dry-run during a routine point, create separate readiness-check and independent-practice stages, or add requests outside the rendered contract.
+10. After preparing the complete point explanation and worked example for publication in the same final reply, or after delivering them previously, create exactly one post-point exercise specification from `assets/exercise-spec.json.template`. Default to three atomic answer actions; use four or five only when the point contains several genuinely examinable operations. Complete three fresh audits, then use `scripts/build_exercise_contract.py --promote --render` to inject exact blueprint bindings, validate, atomically store, and render the immutable contract in one operation. Display stdout verbatim. Do not run a duplicate dry-run during a routine point, create separate readiness-check and independent-practice stages, or add requests outside the rendered contract.
 11. Mark the user's answer diagnostically in learning mode. If every required action is correct and the user expresses no unresolved uncertainty, update progress and begin the next point immediately in the same response. Do not ask whether to continue. A message such as `continue`, `okay`, or `no problem` is a pacing signal only and is never mastery evidence.
 12. If an answer reveals an error, first audit tutor coverage. Withdraw any inadequately taught item as `Not counted - tutor coverage gap`. Otherwise give one concise repair and one new targeted item that tests the failed relationship without repeating the original question. If the error remains, ask for the user's current mental model, correct it, and pause automatic advancement until the relationship is demonstrated.
 13. Update durable state after a point completes, a real misconception changes, the active lesson blueprint changes, or the session stops. Prefer `scripts/update_learning_state.py --state-json <file>` using `assets/state-update.json.template`; the script rejects mirrors and unknown fields, reopens the active registered blueprint even on non-advancing updates, rejects contracts outside the canonical course, records hashes, and writes atomically. Use `scripts/upsert_study_note.py` for a narrow point-note update. Do not rewrite the cumulative course map merely because progress advanced, and update the figure register only when figure state changes.
