@@ -1,12 +1,12 @@
 ---
 name: course-grounded-tutor-v3
-description: Teach and review a course from lecture PDFs, transcripts, school questions, exams, datasets, and personalized learning memory. Use when an agent should identify the course from supplied materials, preserve locked language and course notation, follow a course roadmap plus validated lesson blueprints, prevent questions from testing untaught content, use verified figures, and maintain cross-chat continuity.
+description: Teach and review a course from lecture PDFs, transcripts, school questions, exams, datasets, and personalized learning memory. Use when an agent should identify the course from supplied materials, preserve locked language and course notation, follow validated lesson blueprints, prevent questions from testing untaught content, maintain cross-chat continuity, and optionally delegate high-cost source synthesis to ChatGPT without delegating routine teaching.
 license: MIT
 metadata:
-  version: "3.4.0"
+  version: "3.5.0"
 ---
 
-# Course Grounded Tutor V3.4.0
+# Course Grounded Tutor V3.5.0
 
 ## Purpose
 
@@ -47,6 +47,7 @@ Before formal teaching, run `scripts/resolve_course_workspace.py --course-dir <d
 Load only the references needed for the current task. Load the relevant protocol set once per chat, mode change, skill-version change, or context recovery; do not reload unchanged protocols before every point. Read the active path from `course.yml`, verify it against `indexes/blueprints/manifest.json`, and prepare its compact lesson runtime. This is different from loading the protocol used to build or repair a blueprint:
 
 - `references/runtime-teaching-loop.md`: read at the start of formal teaching and after context recovery; it is the authoritative fast path for repeated knowledge-point turns.
+- `references/chatgpt-delegation-protocol.md`: read only when a first-pass source synthesis, blueprint build or repair, multi-paper exam analysis, or independent teaching-quality review is expensive enough to justify optional ChatGPT delegation.
 - `references/teaching-blueprint-protocol.md`: read only when creating, migrating, repairing, or revalidating a blueprint, when materials change, when lesson order or point count changes, or after a tutor coverage failure.
 - `references/learning-pacing-protocol.md`: read before teaching, advancing, remediating, or responding to fatigue.
 - `references/exercise-and-advancement-protocol.md`: read before explaining formulas, creating the single post-point exercise set, judging answers, or advancing progress.
@@ -73,7 +74,7 @@ Load only the references needed for the current task. Load the relevant protocol
 2. Load or create the course instance and register every source. Resolve duplicate workspaces before reading progress: use the indexed canonical path, never whichever copy is nearest. When more than one workspace root is known, run one multi-root audit before initialization or teaching; duplicate canonical IDs block both locations until the user selects the canonical. Treat different terms of the same course as related instances, not automatically interchangeable sources.
 3. Establish and lock reply language, note language, course notation source, and the subject-format profile. A temporary change in the user's message language changes none of these contracts.
 4. At the start of a teaching chat, resolve and audit the matched canonical course, then load its blueprint manifest, active lesson blueprint, `memory/learning-state.md`, active weak points, and cumulative course map. Build the hash-bound lesson runtime with `scripts/prepare_lesson_runtime.py build`. Never trust a stored or model-supplied `ready` string by itself. If resolution or audit is not `ready`, stop formal teaching and enter limited clarification while creating or repairing a sidecar draft. Promote a complete lesson draft with `scripts/validate_teaching_blueprint.py --promote --activate`; do not overwrite a legacy blueprint before the replacement passes validation. Note-health warnings are maintenance signals and do not by themselves block formal teaching.
-5. On the first course teaching chat, inspect all available slides, matching transcript passages, relevant assessments, and existing memory. Simulate the full novice path and record the cross-lesson order, prerequisites, terminology, and source coverage in the cumulative course map. For each supplied lesson, create or register a separate blueprint containing only that lesson's coherent knowledge points. Never append a new week to the previous week's active blueprint. If future materials are unavailable, mark that scope explicitly; never invent it.
+5. On the first course teaching chat, inspect all available slides, matching transcript passages, relevant assessments, and existing memory. Simulate the full novice path and record the cross-lesson order, prerequisites, terminology, and source coverage in the cumulative course map. For each supplied lesson, create or register a separate blueprint containing only that lesson's coherent knowledge points. Never append a new week to the previous week's active blueprint. If this is a high-cost synthesis and a compatible `codex-with-chatgpt` bridge is already available for the exact course project, use the optional delegation protocol once, then validate and persist the result locally. The promoted course map or blueprint is the reusable cache; do not ask ChatGPT to repeat analysis while its source fingerprint and blueprint identity remain current. If future materials are unavailable, mark that scope explicitly; never invent it.
 6. Display a compact current-lesson snapshot such as `Week 5 - 2/16`, then load only that point with `scripts/prepare_lesson_runtime.py show`. Show course-level supplied/outlined lesson coverage separately when useful, and show evidence-backed `practiced` and `mastered` counts separately. Never use a cumulative point counter such as `40/54` as the lesson denominator, and never describe position as completion or mastery. Inside a lesson blueprint, refer to cross-lesson dependencies by stable Point ID (for example `week-04-p11`), never by a legacy cumulative number such as `Point 38`.
 7. Ground substantial claims in registered course sources. Slides define official notation and formal content; transcripts supply the lecturer's explanation sequence and emphasis; exams and school questions supply assessment evidence. Restore the transcript bridge when slides are terse. If both sources jump, add only a clearly labeled minimal `AI-added bridge`.
 8. Teach one coherent knowledge point at a time using the locked subject profile. Explain the problem it solves, connection to the previous point, course-core terms, relationships, notation, worked reasoning, and validated visual when visually dependent.
@@ -136,6 +137,8 @@ The bundled scripts enforce structure, status transitions, stable identifiers, c
 - Do not record progress from an inadequately taught question. Withdraw it and repair state before resuming.
 - Do not let bookkeeping dominate teaching. Persist meaningful milestones, not every conversational micro-turn.
 - Do not reload unchanged protocols, rescan every historical contract, or reopen every large note surface before each point when the validated runtime identity is unchanged.
+- Do not contact ChatGPT for a routine point load, explanation, formula walkthrough, visual delivery, exercise specification, answer marking, remediation, state update, or note update. Optional delegation is only for bounded high-cost analysis, and Codex must not repeat the same full analysis after receiving the handoff.
+- Do not use a C2C connector bound to another workspace. Verify that `workspace_info` names the exact course project root before releasing source analysis, and treat an unavailable or unconfigured connector as a local-fallback condition rather than a teaching blocker.
 - Do not edit skill scripts, tests, templates, or protocols during a teaching session. Preserve state and report a maintenance issue; change the skill only in an explicitly requested maintenance task.
 - Do not continue after explicit fatigue, anger, pause, or stop signals.
 - Do not use or save an image unless three independent validation passes all succeed. Crop source figures to effective content and embed useful figures directly in notes; a source-only pointer is incomplete.

@@ -9,13 +9,13 @@ This repository collects Codex skills I created from practical problems I have p
 
 | Skill | Description |
 | --- | --- |
-| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | **Recommended: V3.3.1.** Adds lesson-scoped teaching blueprints, bounded exercise contracts, pre-write canonical resolution, dirty-mirror blocking, note auditing, figure delivery checks, and lesson-local progress. |
+| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | **Recommended: V3.5.0.** Adds validated lesson runtimes, bounded exercise contracts, optional high-cost ChatGPT analysis, canonical workspace enforcement, note auditing, and lesson-local progress. |
 | [course-grounded-tutor-v2](./course-grounded-tutor-v2) | Previous V2 workflow, retained for version history and comparison. |
 | [course-grounded-tutor](./course-grounded-tutor) | Original V1 workflow, retained as the first stable release. |
 
 ## Current Release
 
-`course-grounded-tutor-v3` is the maintained version. V3.3.1 prevents long-running chats from writing to a workspace that has since become a mirror, separates the cumulative course map from one blueprint per lesson, and rejects legacy cumulative progress references inside lesson-scoped plans.
+`course-grounded-tutor-v3` is the maintained version. V3.5.0 keeps routine teaching on a compact validated runtime and optionally delegates only expensive multi-source preparation or independent review through a correctly bound ChatGPT connector. Validated course artifacts are reused until their source identity changes.
 
 ## Purpose
 

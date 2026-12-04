@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.4.0
+# Course Grounded Tutor V3.5.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -6,7 +6,15 @@
 
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
-V3.4.0 keeps the same source and assessment gates while removing repeated whole-workspace work from every knowledge-point turn.
+V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.5.0
+
+- **Optional heavy-analysis delegation:** a compatible `codex-with-chatgpt` bridge may analyze first-pass multi-source lesson structure, blueprint repairs, complex exam corpora, or repeated tutor failures.
+- **No per-point delegation:** routine explanations, exercises, marking, remediation, state writes, and note updates remain direct and use the prepared lesson runtime.
+- **Artifact caching:** the promoted course map, lesson blueprint, exam-pattern record, or migration artifact is reused until its source fingerprint or blueprint identity changes.
+- **Exact workspace binding:** ChatGPT may inspect only the connector for the course project that owns the canonical workspace; a connector for another repository is rejected.
+- **Graceful fallback:** missing or declined C2C setup never blocks a ready lesson and never weakens source, blueprint, exercise, or mastery gates.
 
 ## What's New In V3.4.0
 
@@ -227,7 +235,7 @@ Each course instance must have exactly one writable `canonical` workspace. A dup
 
 ## Blueprint Preflight
 
-Before the first detailed explanation, V3.4:
+Before the first detailed explanation, V3.5:
 
 1. Inspects all currently supplied slides, matching transcript passages, assessments, and existing learning evidence.
 2. Segments transcripts into usable semantic passages even when timestamps or line numbers are coarse.

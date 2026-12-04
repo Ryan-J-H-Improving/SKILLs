@@ -15,6 +15,8 @@ At chat start, after context compression, after a model change, or after course 
 
 Do not reread the complete skill, all protocol files, the full blueprint, all notes, or all historical contracts before every learner answer while that identity remains unchanged.
 
+Do not start C2C or contact ChatGPT during this fast path. A ready runtime means the expensive source-order analysis has already been persisted. Optional ChatGPT delegation belongs only to the preparation and repair boundaries defined in `chatgpt-delegation-protocol.md`.
+
 ## Read One Point
 
 Before teaching the next point, run:
@@ -67,6 +69,8 @@ This skill cannot force a host model setting. Recommend:
 - `high` or `xhigh` for first-time course preparation, blueprint repair, migration, source conflicts, and complex exam marking;
 - `medium` or `high` for routine teaching from a ready runtime;
 - increase effort only when observed quality improves enough to justify the added latency.
+
+Changing to a heavier local reasoning setting does not invalidate a ready runtime, and changing models does not justify repeating whole-lesson analysis. Read the current point slice first.
 
 ## Maintenance Boundary
 

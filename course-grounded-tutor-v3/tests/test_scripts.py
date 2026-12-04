@@ -840,13 +840,32 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.4.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.5.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
         )
         self.assertNotIn('"point_id": "<current/total>"', contract_text)
         self.assertIn("stable semantic blueprint Point ID", contract_text)
+
+    def test_chatgpt_delegation_keeps_routine_teaching_local(self) -> None:
+        protocol = (
+            SKILL_ROOT / "references" / "chatgpt-delegation-protocol.md"
+        ).read_text(encoding="utf-8")
+        runtime = (
+            SKILL_ROOT / "references" / "runtime-teaching-loop.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("Calling ChatGPT for every knowledge point", protocol)
+        self.assertIn("Never delegate", protocol)
+        self.assertIn("The validated artifact is the cache", protocol)
+        self.assertIn("Do not start C2C or contact ChatGPT", runtime)
+        fields = yaml_scalar_paths(
+            SKILL_ROOT / "assets" / "course.yml.template"
+        )
+        self.assertIn(
+            "teaching.optional_delegation.routine_point_delegation", fields
+        )
+        self.assertEqual(fields["teaching.optional_delegation.routine_point_delegation"], "false")
 
     def test_course_index_reads_nested_yaml_without_key_collisions(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

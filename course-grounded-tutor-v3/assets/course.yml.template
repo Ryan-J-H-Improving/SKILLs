@@ -6,7 +6,7 @@ mirror_last_synced_at: ""
 mirror_canonical_blueprint_sha256: ""
 mirror_canonical_learning_state_sha256: ""
 mirror_mode: ""
-created_with_skill_version: "3.4.0"
+created_with_skill_version: "3.5.0"
 last_migrated_with_skill_version: ""
 workspace_audit_command: "python scripts/audit_course_workspace.py --course-dir <course-dir>"
 
@@ -60,6 +60,11 @@ teaching:
     immediate_remediation_rounds_per_error: 1
     full_remaining_lesson_audit_after_tutor_gaps: 2
     stop_on_fatigue_or_pause: true
+  optional_delegation:
+    provider: "codex-with-chatgpt_if_available"
+    mode: "high_cost_analysis_only"
+    reuse_validated_artifacts: true
+    routine_point_delegation: false
 
 source_priority:
   - "current_term_slides"
