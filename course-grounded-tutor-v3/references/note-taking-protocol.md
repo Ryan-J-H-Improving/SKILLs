@@ -82,6 +82,8 @@ Rules:
 - Do not write source-only placeholders such as "Course figure: PDF p. 10" as the full content of a useful-figure note.
 - Prefer updating existing entries over appending duplicates.
 - Preserve useful course figures or AI teaching aids only when they help the user.
+- Use `scripts/upsert_study_note.py` for routine point updates to an existing note surface. It replaces one managed point block atomically and preserves the rest of the file.
+- When the central index exceeds about 64 KB or contains detailed material for more than three lessons, prefer an existing linked lesson-local note surface for new detail. Keep the central file concise; size alone is a maintenance signal, not a teaching blocker.
 
 Use this shape:
 
@@ -212,7 +214,7 @@ Update notes when:
 - A figure, chart, diagram, table, or generated teaching image has passed validation and would make the note clearer.
 - A visually dependent concept was taught with a validated figure that the user would otherwise need to reopen the source to inspect.
 - The user has a misconception that should be protected against future relapse.
-- A substantial knowledge point has been completed.
+- A substantial knowledge point has been completed and adds durable understanding, notation, a useful example, a validated figure, or a learner-specific clarification. A point completion with no new durable note value needs only state/history persistence.
 - Exam review identifies a high-frequency topic, formula, or question pattern.
 - A substantial point introduces a course formula, symbol set, method trigger, or explicit must-memorize item; update the exam Formula Sheet incrementally while leaving exam frequency unknown.
 - A figure's delivery state changes among embedded, pending, reference-only, or archived.

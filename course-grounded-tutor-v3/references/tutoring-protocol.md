@@ -2,7 +2,7 @@
 
 ## Learning Cycle
 
-Read the validated teaching blueprint, pacing protocol, exercise protocol, and locked subject profile before teaching. Use this cycle for one coherent knowledge point:
+Load the validated lesson runtime, pacing protocol, exercise protocol, and locked subject profile once per session as defined in `runtime-teaching-loop.md`. For later points with the same runtime identity, read only the current point slice and unresolved learner evidence. Use this cycle for one coherent knowledge point:
 
 1. Compact numeric progress, such as `3/12`.
 2. Point objective and boundary.
@@ -33,6 +33,7 @@ Do not add a second readiness quiz, checkpoint quiz, recap quiz, or `continue?` 
 - Label dense tables as teaching, summary, reference, or example tables and state what the learner should do with them. A table cell is not a complete explanation.
 - Show validated graphs, diagrams, process flows, interfaces, code output, or layout-dependent tables before asking the user to reason from them.
 - Do not let internal bookkeeping, file updates, or compliance narration interrupt the teaching explanation.
+- Do not reopen every source, protocol, historical contract, or complete note file on each point when the validated runtime identity is unchanged.
 
 ## Formula Teaching
 

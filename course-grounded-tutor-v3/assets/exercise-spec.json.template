@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "exercise_kind": "learning_post_point",
+  "point_id": "<stable blueprint Point ID>",
+  "exercise_set_id": "<new immutable exercise-set ID>",
+  "display": {
+    "title": "Knowledge-point exercise",
+    "answer_instruction": "Answer actions 1-3 in order."
+  },
+  "scenario": "<facts and context only; no answer request>",
+  "actions": [
+    {
+      "relation_id": "R1",
+      "operation": "classify",
+      "stimulus": "<optional facts, data, or code>",
+      "prompt": "<one explicit answer request>",
+      "expected_response_shape": "<one answer slot>",
+      "source_layer": "course_core",
+      "explanation_summary": "<what was explicitly explained>",
+      "worked_example_summary": "<same operation demonstrated in a different context>",
+      "rubric_criterion": "<one criterion explicitly requested by the prompt>"
+    }
+  ],
+  "audits": {
+    "teaching_evidence": {
+      "result": "pending",
+      "evidence": "<fresh audit of the learner-visible explanation and demonstration>"
+    },
+    "atomicity_and_load": {
+      "result": "pending",
+      "evidence": "<fresh audit that each action has one answer request>"
+    },
+    "question_rubric_symmetry": {
+      "result": "pending",
+      "evidence": "<fresh audit that every criterion is explicit and taught>"
+    }
+  }
+}

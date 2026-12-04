@@ -1,0 +1,73 @@
+# Runtime Teaching Loop
+
+## Purpose
+
+Keep routine knowledge-point turns fast without weakening source, blueprint, exercise, language, notation, or image requirements.
+
+## Load Once Per Teaching Session
+
+At chat start, after context compression, after a model change, or after course sources or the active blueprint change:
+
+1. Resolve the canonical workspace with `resolve_course_workspace.py --require-ready`; this performs one full ready audit.
+2. Load the locked language and subject profile, current state, active weak points, cumulative course map, and the protocols needed for the current mode.
+3. Run `scripts/prepare_lesson_runtime.py build --course-dir <canonical-course-dir>`.
+4. Keep the returned skill version, active lesson ID, blueprint path, blueprint hash, and source fingerprint as the session runtime identity.
+
+Do not reread the complete skill, all protocol files, the full blueprint, all notes, or all historical contracts before every learner answer while that identity remains unchanged.
+
+## Read One Point
+
+Before teaching the next point, run:
+
+```bash
+python scripts/prepare_lesson_runtime.py show --course-dir <canonical-course-dir> --point-id <stable-point-id> --format text
+```
+
+The command rejects a runtime whose active blueprint path, blueprint hash, schema, or skill version changed. Rebuild instead of trusting stale output.
+
+Teach from the returned point block and already loaded session context. Reopen the registered source locator only when:
+
+- the runtime or blueprint is stale;
+- a formula, quotation, notation, or source conflict needs exact verification;
+- the planned visual has not already been extracted and validated;
+- the learner challenges source fidelity or exposes a coverage gap;
+- the point record is too coarse to support a safe explanation.
+
+The runtime is a validated blueprint projection, not independent factual verification of a PDF or transcript.
+
+## Build And Display One Exercise
+
+Start from `assets/exercise-spec.json.template`. Write only the learner-facing scenario, atomic actions, summaries, rubric criteria, and three fresh audit statements. Then run one command:
+
+```bash
+python scripts/build_exercise_contract.py --course-dir <canonical-course-dir> --spec <exercise-spec.json> --progress <current/lesson-total> --promote --render
+```
+
+The builder copies the exact course ID, lesson ID, source fingerprint, tested relationship text, explanation locator, worked-example locator, and blueprint hash from the active validated blueprint. It validates the assembled contract, writes it atomically, and renders the learner-facing question. Display stdout verbatim. Do not run a duplicate dry-run first during a routine point; use dry-run workflows for migrations, unfamiliar legacy data, validator development, or recovery from a failed validation.
+
+## Durable Writes
+
+Bundled writers recheck canonical role and the active evidence they own. Use them directly; do not precede every call with a full workspace audit.
+
+- Use `scripts/update_learning_state.py` for state, session, practice, and weak-point evidence. It validates the active manifest entry, active blueprint, and active contract before writing.
+- Use `scripts/upsert_study_note.py` to replace or insert one managed point block in an existing central or linked note surface without rereading and rewriting it by hand.
+- Use `scripts/resolve_course_workspace.py --write-check` before a direct/manual course-owned write that has no bundled writer.
+- Rerun the full workspace audit after source, blueprint, canonical-path, schema, or migration changes; after a validation failure; or when context recovery cannot establish the session runtime identity.
+
+Keep the cumulative course map structural. Do not rewrite it merely because the current point advanced. Update it only when lesson order, point order, source links, cross-lesson dependencies, or map content changes. Update the figure register only when a figure's validation or delivery state changes.
+
+## Note Surface Size
+
+When the central study-note index exceeds about 64 KB or already contains detailed content for more than three lessons, prefer an existing linked lesson-local note surface for new detailed point blocks. Keep `notes/study-notes.md` as a concise index. Creating a new detailed surface still requires linking it from the index in the same reviewed update.
+
+## Reasoning Effort
+
+This skill cannot force a host model setting. Recommend:
+
+- `high` or `xhigh` for first-time course preparation, blueprint repair, migration, source conflicts, and complex exam marking;
+- `medium` or `high` for routine teaching from a ready runtime;
+- increase effort only when observed quality improves enough to justify the added latency.
+
+## Maintenance Boundary
+
+During a teaching session, never edit this skill's scripts, tests, templates, or protocols and never run its full regression suite. If a validator appears wrong, stop formal progression, preserve the course state, record the exact failure, and report a skill-maintenance issue. Modify the skill only after an explicit user request in a separate maintenance task.

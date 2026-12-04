@@ -862,6 +862,7 @@ def audit_course(course_dir: Path) -> dict[str, object]:
             blueprint_hash = file_sha256(blueprint)
 
     manifest_errors: list[str] = []
+    registered_blueprints: dict[str, Path] = {}
     if schema_version == WORKSPACE_SCHEMA_VERSION:
         manifest_errors = validate_manifest(course_dir)
         if manifest_errors:
@@ -878,6 +879,9 @@ def audit_course(course_dir: Path) -> dict[str, object]:
                 if not isinstance(entry, dict):
                     continue
                 lesson_path = course_dir / str(entry.get("path", ""))
+                lesson_id = str(entry.get("lesson_id", "")).strip()
+                if lesson_id:
+                    registered_blueprints[lesson_id] = lesson_path
                 lesson_errors = validate_blueprint(lesson_path)
                 if lesson_errors:
                     issues.append(
@@ -978,8 +982,16 @@ def audit_course(course_dir: Path) -> dict[str, object]:
     else:
         for contract in sorted(contract_dir.glob("*.json")):
             data, errors = validate_contract_file(contract)
-            if not errors and blueprint.is_file():
-                errors.extend(validate_blueprint_binding(data, blueprint))
+            if not errors:
+                contract_lesson_id = str(data.get("lesson_id", "")).strip()
+                contract_blueprint = registered_blueprints.get(contract_lesson_id)
+                if contract_blueprint is None:
+                    errors.append(
+                        "lesson blueprint manifest has no registered blueprint for "
+                        f"contract lesson_id {contract_lesson_id!r}"
+                    )
+                elif contract_blueprint.is_file():
+                    errors.extend(validate_blueprint_binding(data, contract_blueprint))
             contract_results.append(
                 {"path": str(contract), "valid": not errors, "errors": errors}
             )

@@ -160,6 +160,58 @@ def valid_contract(
     }
 
 
+def valid_exercise_spec(
+    point_id: str = "week-02-point-01",
+    exercise_set_id: str = "point-1-fast",
+) -> dict[str, object]:
+    actions: list[dict[str, object]] = []
+    prompts = [
+        ("classify", "Classify the source interface."),
+        ("explain", "Explain the acquisition-to-transformation relationship."),
+        ("select", "Select the appropriate storage order."),
+    ]
+    for index, (operation, prompt) in enumerate(prompts, start=1):
+        actions.append(
+            {
+                "relation_id": f"R{index}",
+                "operation": operation,
+                "stimulus": "A new course-grounded scenario.",
+                "prompt": prompt,
+                "expected_response_shape": "one response slot",
+                "source_layer": "course_core",
+                "explanation_summary": f"relationship {index} was explicitly explained",
+                "worked_example_summary": "the same operation was demonstrated in another context",
+                "rubric_criterion": f"one explicit criterion for relationship {index}",
+            }
+        )
+    return {
+        "schema_version": 1,
+        "exercise_kind": "learning_post_point",
+        "point_id": point_id,
+        "exercise_set_id": exercise_set_id,
+        "display": {
+            "title": "Knowledge-point exercise",
+            "answer_instruction": "Answer actions 1-3 in order.",
+        },
+        "scenario": "A learner must apply the completed point in a new context.",
+        "actions": actions,
+        "audits": {
+            "teaching_evidence": {
+                "result": "pass",
+                "evidence": "Checked each action against the visible explanation and worked example.",
+            },
+            "atomicity_and_load": {
+                "result": "pass",
+                "evidence": "Counted one explicit response request in each of three actions.",
+            },
+            "question_rubric_symmetry": {
+                "result": "pass",
+                "evidence": "Compared each prompt with its single explicit taught criterion.",
+            },
+        },
+    }
+
+
 def write_contract(
     course_dir: Path,
     point_id: str = "week-02-point-02",
@@ -788,6 +840,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
+        self.assertEqual(fields["created_with_skill_version"], "3.4.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
@@ -919,6 +972,49 @@ teaching:
             )
             self.assertNotEqual(contract_blocked.returncode, 0)
             self.assertIn("reference mirrors are read-only", contract_blocked.stderr)
+
+            runtime_blocked = self.run_script(
+                "prepare_lesson_runtime.py",
+                "build",
+                "--course-dir",
+                str(mirror),
+                check=False,
+            )
+            self.assertNotEqual(runtime_blocked.returncode, 0)
+            self.assertIn("reference mirrors are read-only", runtime_blocked.stderr)
+
+            spec = Path(temp_dir) / "mirror-spec.json"
+            spec.write_text(json.dumps(valid_exercise_spec()), encoding="utf-8")
+            builder_blocked = self.run_script(
+                "build_exercise_contract.py",
+                "--course-dir",
+                str(mirror),
+                "--spec",
+                str(spec),
+                "--promote",
+                check=False,
+            )
+            self.assertNotEqual(builder_blocked.returncode, 0)
+            self.assertIn("reference mirrors are read-only", builder_blocked.stderr)
+
+            note = mirror / "study-notes.md"
+            note.write_text("# Notes\n", encoding="utf-8")
+            point_content = Path(temp_dir) / "point-content.md"
+            point_content.write_text("### Point\n", encoding="utf-8")
+            note_blocked = self.run_script(
+                "upsert_study_note.py",
+                "--course-dir",
+                str(mirror),
+                "--note",
+                str(note),
+                "--point-id",
+                "week-02-point-01",
+                "--content-file",
+                str(point_content),
+                check=False,
+            )
+            self.assertNotEqual(note_blocked.returncode, 0)
+            self.assertIn("reference mirrors are read-only", note_blocked.stderr)
 
             before = canonical_state.read_text(encoding="utf-8")
             clarification = self.run_script(
@@ -1758,6 +1854,239 @@ status:
             self.assertIn("Automatic advance: yes", state)
             self.assertIn(f"Blueprint SHA256: {file_sha256(blueprint)}", state)
             self.assertIn(f"Exercise contract SHA256: {file_sha256(contract)}", state)
+
+    def test_prepared_runtime_returns_one_point_and_rejects_stale_blueprint(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir) / ".ai-course-tutor"
+            course_dir = self.make_ready_course(workspace, "runtime-course")
+            built = self.run_script(
+                "prepare_lesson_runtime.py",
+                "build",
+                "--course-dir",
+                str(course_dir),
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            shown = self.run_script(
+                "prepare_lesson_runtime.py",
+                "show",
+                "--course-dir",
+                str(course_dir),
+                "--point-id",
+                "week-02-point-01",
+                "--format",
+                "json",
+                check=False,
+            )
+            self.assertEqual(shown.returncode, 0, shown.stdout + shown.stderr)
+            point = json.loads(shown.stdout)
+            self.assertEqual(point["number"], 1)
+            self.assertEqual(point["point_id"], "week-02-point-01")
+            self.assertIn("Eligible relationships", point["fields"])
+
+            blueprint = active_blueprint_path(course_dir)
+            blueprint.write_text(
+                blueprint.read_text("utf-8") + "\n<!-- changed -->\n",
+                encoding="utf-8",
+            )
+            stale = self.run_script(
+                "prepare_lesson_runtime.py",
+                "show",
+                "--course-dir",
+                str(course_dir),
+                "--point-id",
+                "week-02-point-01",
+                check=False,
+            )
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertIn("blueprint hash changed", stale.stderr)
+
+    def test_fast_contract_builder_injects_exact_bindings_and_renders(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir) / ".ai-course-tutor"
+            course_dir = self.make_ready_course(workspace, "builder-course")
+            blueprint = active_blueprint_path(course_dir)
+            old_hash = file_sha256(blueprint)
+            blueprint.write_text(
+                blueprint.read_text("utf-8").replace(
+                    "R1 = relationship 1;",
+                    "R1 = relationship 1 (course-defined).;",
+                ).replace(
+                    "R1 = study-notes.md point 1 R1;",
+                    "R1 = study-notes.md point 1 R1, exact locator.;",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            new_hash = file_sha256(blueprint)
+            manifest_path = course_dir / "indexes" / "blueprints" / "manifest.json"
+            manifest = json.loads(manifest_path.read_text("utf-8"))
+            manifest["lessons"][0]["sha256"] = new_hash
+            manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+            state_path = course_dir / "memory" / "learning-state.md"
+            state_path.write_text(
+                state_path.read_text("utf-8").replace(old_hash, new_hash),
+                encoding="utf-8",
+            )
+
+            spec_path = Path(temp_dir) / "exercise-spec.json"
+            spec_path.write_text(
+                json.dumps(valid_exercise_spec(), ensure_ascii=False), encoding="utf-8"
+            )
+            result = self.run_script(
+                "build_exercise_contract.py",
+                "--course-dir",
+                str(course_dir),
+                "--spec",
+                str(spec_path),
+                "--progress",
+                "1/1",
+                "--promote",
+                "--render",
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Atomic answer actions: 3", result.stdout)
+            contract_path = (
+                course_dir / "memory" / "exercise-contracts" / "point-1-fast.json"
+            )
+            data = json.loads(contract_path.read_text("utf-8"))
+            self.assertEqual(data["status"], "ready")
+            self.assertEqual(
+                data["actions"][0]["tested_relationship"],
+                "relationship 1 (course-defined).",
+            )
+            self.assertEqual(
+                data["actions"][0]["teaching_evidence"]["explanation_locator"],
+                "study-notes.md point 1 R1, exact locator.",
+            )
+            self.assertEqual(data["blueprint_sha256"], new_hash)
+            immutable = self.run_script(
+                "build_exercise_contract.py",
+                "--course-dir",
+                str(course_dir),
+                "--spec",
+                str(spec_path),
+                "--progress",
+                "1/1",
+                "--promote",
+                "--force",
+                check=False,
+            )
+            self.assertNotEqual(immutable.returncode, 0)
+            self.assertIn("promoted exercise contract is immutable", immutable.stderr)
+
+    def test_write_check_skips_unrelated_historical_contract_failures(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir) / ".ai-course-tutor"
+            course_dir = self.make_ready_course(workspace, "write-check-course")
+            invalid = valid_contract(
+                point_id="week-01-point-01", exercise_set_id="historical-invalid"
+            )
+            invalid["lesson_id"] = "week-01"
+            path = course_dir / "memory" / "exercise-contracts" / "historical-invalid.json"
+            path.write_text(json.dumps(invalid), encoding="utf-8")
+            full = self.run_script(
+                "resolve_course_workspace.py",
+                "--course-dir",
+                str(course_dir),
+                "--require-ready",
+                check=False,
+            )
+            self.assertNotEqual(full.returncode, 0)
+            fast = self.run_script(
+                "resolve_course_workspace.py",
+                "--course-dir",
+                str(course_dir),
+                "--write-check",
+                check=False,
+            )
+            self.assertEqual(fast.returncode, 0, fast.stdout + fast.stderr)
+            self.assertIn("Status: ready", fast.stdout)
+
+    def test_study_note_upsert_replaces_one_literal_windows_path_block(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir) / ".ai-course-tutor"
+            course_dir = self.make_ready_course(workspace, "note-upsert-course")
+            note = course_dir / "notes" / "study-notes.md"
+            content = Path(temp_dir) / "point-note.md"
+            content.write_text(
+                "### Point note\n\nPath: `C:\\Temp\\g<1>\\5990\\x`",
+                encoding="utf-8",
+            )
+            for _ in range(2):
+                result = self.run_script(
+                    "upsert_study_note.py",
+                    "--course-dir",
+                    str(course_dir),
+                    "--note",
+                    str(note),
+                    "--point-id",
+                    "week-02-point-01",
+                    "--content-file",
+                    str(content),
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            text = note.read_text("utf-8")
+            self.assertEqual(
+                text.count("course-grounded-tutor:study-point:week-02-point-01:start"),
+                1,
+            )
+            self.assertIn(r"C:\Temp\g<1>\5990\x", text)
+
+    def test_audit_binds_historical_contract_to_its_registered_lesson(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir) / ".ai-course-tutor"
+            course_dir = self.make_ready_course(workspace, "historical-contract-course")
+            historical = course_dir / "indexes" / "blueprints" / "week-01.md"
+            historical.write_text(
+                valid_blueprint(1).replace("week-02", "week-01"), encoding="utf-8"
+            )
+            manifest_path = historical.parent / "manifest.json"
+            manifest = json.loads(manifest_path.read_text("utf-8"))
+            manifest["lessons"].append(
+                {
+                    "lesson_id": "week-01",
+                    "path": "indexes/blueprints/week-01.md",
+                    "point_count": 1,
+                    "status": "ready",
+                    "sha256": file_sha256(historical),
+                    "source_fingerprint": "abc123",
+                }
+            )
+            manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+            contract = write_contract(
+                course_dir,
+                point_id="week-01-point-01",
+                exercise_set_id="week-01-history",
+            )
+            data = json.loads(contract.read_text("utf-8"))
+            data["lesson_id"] = "week-01"
+            for action in data["actions"]:
+                evidence = action["teaching_evidence"]
+                evidence["explanation_locator"] = evidence["explanation_locator"].replace(
+                    "point 2", "point 1"
+                )
+                evidence["worked_example_locator"] = evidence[
+                    "worked_example_locator"
+                ].replace("point 2", "point 1")
+            contract.write_text(json.dumps(data), encoding="utf-8")
+
+            audit = self.run_script(
+                "audit_course_workspace.py",
+                "--course-dir",
+                str(course_dir),
+                "--format",
+                "json",
+                check=False,
+            )
+            self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
+            report = json.loads(audit.stdout)["courses"][0]
+            result = next(
+                item for item in report["contracts"] if item["path"].endswith("week-01-history.json")
+            )
+            self.assertTrue(result["valid"], result["errors"])
 
     def test_legacy_blueprint_migrates_through_sidecar_without_overwrite(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

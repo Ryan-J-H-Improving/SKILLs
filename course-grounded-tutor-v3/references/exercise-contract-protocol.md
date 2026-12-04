@@ -31,7 +31,7 @@ Store contracts under:
 memory/exercise-contracts/<exercise-set-id>.json
 ```
 
-Copy the shape from `assets/exercise-contract.json.template`. A contract is immutable after the question is displayed. A repair or replacement question receives a new exercise-set ID and a new contract.
+Prefer the reduced input shape in `assets/exercise-spec.json.template` with `scripts/build_exercise_contract.py`; the builder injects exact blueprint-controlled IDs, relationship text, locators, fingerprint, and hash. `assets/exercise-contract.json.template` remains the full stored-contract schema. A contract is immutable after the question is displayed. A repair or replacement question receives a new exercise-set ID and a new contract.
 
 Use these exercise kinds:
 
@@ -94,20 +94,23 @@ Record a concise, specific evidence statement for each audit. `Looks good` or `c
 Before displaying a question:
 
 1. Complete the explanation and worked example.
-2. Create the JSON contract with `status: draft`, complete all three fresh audits, and do not show it yet.
-3. Ask the validator to promote the draft only when its content and blueprint binding pass:
+2. Create the reduced exercise specification, complete all three fresh audits, and do not show it yet.
+3. For a routine point, build, promote, and render it in one atomic workflow:
+
+   ```bash
+   python scripts/build_exercise_contract.py --course-dir <canonical-course-dir> --spec <exercise-spec.json> --progress <current/lesson-total> --promote --render
+   ```
+
+   Display stdout verbatim. The builder writes status and hashes only after the assembled content passes validation. Do not run an identical dry-run first during ordinary teaching.
+
+4. For repair, migration, or validation debugging of a full stored contract, the lower-level workflow remains available:
 
    ```bash
    python scripts/validate_exercise_contract.py --contract <contract.json> --blueprint <active-lesson-blueprint.md> --progress <current/lesson-total> --promote --report text
-   ```
-
-4. Render with:
-
-   ```bash
    python scripts/render_exercise_contract.py --contract <contract.json> --blueprint <active-lesson-blueprint.md> --progress <current/lesson-total>
    ```
 
-5. Display the rendered output verbatim. Do not add another question, subpart, explanation request, or scoring condition around it.
+5. Do not add another question, subpart, explanation request, or scoring condition around the rendered output.
 6. Pass the same promoted contract path to `update_learning_state.py`. The updater blocks pending, scored, or advancing exercise states when the contract is missing, invalid, stale against the blueprint hash, or inconsistent with the point, source fingerprint, or exercise-set ID.
 
 ## Failure Handling

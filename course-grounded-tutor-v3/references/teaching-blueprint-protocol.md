@@ -16,7 +16,7 @@ At the start or resumption of every teaching chat:
 4. Compare the active lesson's point total and order with the lesson-local progress denominator. Compare lesson presence and prerequisites with the cumulative course map.
 5. If all records agree and the blueprint status is `ready`, load the next point. Do not recompute a valid plan merely because the chat or model changed.
 6. If the manifest or active blueprint is absent, stale, cumulative, incomplete, or inconsistent, do not start formal teaching. Enter limited clarification, build or repair one lesson draft, and promote it with `scripts/validate_teaching_blueprint.py --promote --activate`.
-7. Repeat canonical resolution immediately before every durable course write. A chat-start audit becomes stale if the workspace is migrated while the chat remains open.
+7. Use bundled guarded writers for routine state, contract, and note updates. Before a direct/manual course-owned write, run `scripts/resolve_course_workspace.py --write-check`; rerun the full ready audit after any structural change or unresolved validation failure.
 
 The user does not need to request this analysis. Keep the user-facing preflight summary compact; the detailed record belongs in the blueprint.
 
