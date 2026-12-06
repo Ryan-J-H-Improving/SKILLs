@@ -1,5 +1,7 @@
 # Study Notes
 
+<!-- Populate only from user highlights/selections or explicit note requests. Include only sections needed for that selected scope; do not auto-fill a whole lesson. -->
+
 ## Contents
 
 - <Concept>
@@ -9,6 +11,10 @@
 ### <Concept>
 
 **Status:** <Status>
+
+**Selected source:** <Visible selection/request locator>
+
+**Key idea:** <Concise selected meaning with essential conditions emphasized>
 
 **Must remember:** <Memory cue>
 
@@ -25,11 +31,14 @@
 
 #### Explanation
 
+**Necessary supplement:** <Only context needed to understand the selected content>
 
 #### Personalized Clarification
 
 <u>Personal warning:</u>
 **Warning status:** active
+
+<!-- For a genuine wrong-answer point, use a red/bold corrected-rule caption per note-emphasis-protocol.md; fall back to a bold explicit warning label if HTML color is unsupported. -->
 
 
 #### Useful Figure

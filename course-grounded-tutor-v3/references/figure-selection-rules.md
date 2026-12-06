@@ -163,6 +163,6 @@ Ask before saving when:
 - The user may prefer a cleaner AI-generated aid.
 - Saving would clutter notes.
 
-If the user says a figure is useful or asks to keep it, save it.
+If the user selects a figure for notes or asks to keep it, save it. Merely saying it is useful is feedback, not authorization to create a note topic.
 
-Do not ask before saving a clearly high-value validated figure that the notes need to be self-contained. Embed it directly with its source and type. Asking is reserved for marginal, duplicative, or cluttering figures.
+Within a learner-selected note entry, do not ask before adding a clearly high-value validated figure that makes that entry self-contained. Embed it with its source and type. Outside that scope, showing or creating a teaching figure does not authorize unsolicited note capture. A chat-only figure may be registered as reference_only with that delivery reason; do not call it pending_insertion unless insertion into an authorized note is actually planned.

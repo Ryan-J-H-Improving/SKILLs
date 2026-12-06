@@ -25,6 +25,7 @@ SECOND_REQUEST_RE = re.compile(
     r"为什么|说明理由|解释理由|并说明|并解释|并给出)",
     re.IGNORECASE,
 )
+CHOICE_FIELDS = {"options", "answer_key"}
 
 ACTION_LIMITS = {
     "learning_post_point": (3, 5),
@@ -86,6 +87,43 @@ def _audit_result(value: Any) -> str:
     if isinstance(value, dict):
         return str(value.get("result", "")).strip().lower()
     return str(value).strip().lower()
+
+
+def _choice_errors(action: dict[str, Any], prefix: str) -> list[str]:
+    response_type = action.get("response_type", "short_answer")
+    if not isinstance(response_type, str) or response_type not in {"short_answer", "single_choice"}:
+        return [f"{prefix} response_type must be short_answer or single_choice"]
+    if response_type == "short_answer":
+        return [f"{prefix} choice fields require response_type single_choice"] if CHOICE_FIELDS & action.keys() else []
+    errors: list[str] = []
+    options = action.get("options")
+    if not isinstance(options, list) or not 3 <= len(options) <= 5:
+        return [f"{prefix} single_choice requires 3-5 options"]
+    texts: set[str] = set()
+    ids: list[str] = []
+    for index, option in enumerate(options):
+        label = chr(ord("A") + index)
+        if not isinstance(option, dict) or set(option) != {"id", "text"}:
+            errors.append(f"{prefix} option {label} requires only id and text")
+            continue
+        if option["id"] != label:
+            errors.append(f"{prefix} option IDs must be consecutive A, B, C, ...")
+        ids.append(str(option["id"]))
+        value = option["text"]
+        if not _nonempty(value) or "\n" in str(value) or "\r" in str(value):
+            errors.append(f"{prefix} option {label} must be nonempty single-line text")
+            continue
+        text = str(value)
+        if any(mark in text for mark in ("**", "__")) or re.search(r"</?[A-Za-z][^>]*>", text):
+            errors.append(f"{prefix} option {label} may not contain emphasis or HTML cues")
+        normalized = _canonical(text)
+        if normalized in texts:
+            errors.append(f"{prefix} options must have distinct text")
+        texts.add(normalized)
+    key = action.get("answer_key")
+    if not isinstance(key, str) or key not in ids:
+        errors.append(f"{prefix} answer_key must name exactly one existing option")
+    return errors
 
 
 def validate_contract(
@@ -159,6 +197,8 @@ def validate_contract(
         if not isinstance(action, dict):
             errors.append(f"{prefix} must be an object")
             continue
+
+        errors.extend(_choice_errors(action, prefix))
 
         action_id = str(action.get("id", ""))
         expected_id = f"A{index}"
@@ -302,6 +342,10 @@ def validate_blueprint_binding(
     explanation_mapping = dict(binding["explanation_mapping"])
     demonstration_mapping = dict(binding["demonstration_mapping"])
     planned = dict(binding["action_mapping"])
+    if binding.get("pacing_policy") == "grouped-v1" and data.get("exercise_kind") == "learning_post_point":
+        supplied = {str(action.get("id", "")) for action in data.get("actions", []) if isinstance(action, dict)}
+        if supplied != set(planned):
+            errors.append("post-point action IDs must exactly match the blueprint plan; do not omit planned coverage or add hidden load")
     for action in data.get("actions", []):
         if not isinstance(action, dict):
             continue
@@ -355,14 +399,22 @@ def render_contract(data: dict[str, Any]) -> str:
 
     display = data["display"]
     actions = data["actions"]
-    lines = [str(display["title"]).strip(), ""]
+    lines = [str(display["title"]).strip(), "", f"Exercise set: {data['exercise_set_id']}", ""]
     scenario = str(data.get("scenario", "")).strip()
     if scenario:
-        lines.extend([scenario, ""])
+        has_choices = any(action.get("response_type") == "single_choice" for action in actions)
+        lines.extend([_bold(scenario) if has_choices else scenario, ""])
     lines.append(f"Atomic answer actions: {len(actions)}")
     lines.append("")
     for index, action in enumerate(actions, start=1):
         stimulus = str(action.get("stimulus", "")).strip()
+        if action.get("response_type") == "single_choice":
+            lines.extend([f"### {index}. {_bold(str(action['prompt']).strip())}", ""])
+            if stimulus:
+                lines.extend([_bold(stimulus), ""])
+            for option in action["options"]:
+                lines.extend([f"- **{option['id']}. {option['text'].strip()}**", ""])
+            continue
         if stimulus:
             lines.extend([f"{index}. {stimulus}", ""])
             lines.append(f"   {str(action['prompt']).strip()}")
@@ -371,3 +423,8 @@ def render_contract(data: dict[str, Any]) -> str:
         lines.append("")
     lines.append(str(display["answer_instruction"]).strip())
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _bold(text: str) -> str:
+    # The whole factual premise stays visible, including qualifiers and negations.
+    return "\n\n".join(f"**{part.replace('**', '').strip()}**" for part in text.split("\n\n") if part.strip())

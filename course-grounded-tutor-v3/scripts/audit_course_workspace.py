@@ -277,7 +277,7 @@ def audit_notes(course_dir: Path, issues: list[dict[str, str]]) -> dict[str, obj
         ("exam-review-notes.md", exam_path),
         ("course-map.md", course_map_path),
     ]:
-        if not path.is_file():
+        if not path.is_file() and name == "course-map.md":
             issues.append(issue("note_file_missing", f"notes/{name} is missing", severity="warning"))
 
     linked_surfaces, missing_surfaces, outside_surfaces = _linked_study_surfaces(
@@ -323,7 +323,7 @@ def audit_notes(course_dir: Path, issues: list[dict[str, str]]) -> dict[str, obj
         if heading.casefold() not in expected_aliases
         and heading.casefold() not in OPTIONAL_STUDY_SECTIONS
     ]
-    if missing_sections:
+    if missing_sections and study_path.is_file():
         issues.append(
             issue(
                 "study_note_required_sections_missing",
@@ -344,22 +344,8 @@ def audit_notes(course_dir: Path, issues: list[dict[str, str]]) -> dict[str, obj
     exam_formula_count = _formula_count(exam_text)
     substantive_exam_h3 = [heading for heading in H3_RE.findall(exam_text) if "<" not in heading and ">" not in heading]
     exam_template_only = exam_path.is_file() and not substantive_exam_h3 and exam_formula_count == 0
-    if exam_template_only:
-        issues.append(
-            issue(
-                "exam_review_notes_template_only",
-                "exam-review-notes.md still contains no substantive topic, formula, pattern, or mistake entry",
-                severity="warning",
-            )
-        )
-    if study_formula_count > 0 and exam_formula_count == 0:
-        issues.append(
-            issue(
-                "exam_formula_inventory_missing",
-                f"study notes contain {study_formula_count} display-math blocks but exam review notes contain no formula inventory",
-                severity="warning",
-            )
-        )
+    # Selection-led notes may intentionally omit any unselected topic or formula.
+    # Keep descriptive counts; an empty revision notebook is not a capture task.
 
     surface_links = [
         (path, IMAGE_RE.findall(text))
@@ -528,17 +514,12 @@ def audit_notes(course_dir: Path, issues: list[dict[str, str]]) -> dict[str, obj
         default=0,
     )
     lag_hours = max(0.0, (latest_activity - latest_note_update) / 3600) if latest_note_update else 0.0
-    if lag_hours >= 48:
-        issues.append(
-            issue(
-                "study_notes_lagging",
-                f"study notes are approximately {lag_hours / 24:.1f} days behind the newest session or practice activity",
-                severity="warning",
-            )
-        )
+    # Activity timestamps cannot establish when the learner selected note content.
 
     return {
         "audited": True,
+        "capture_policy": "user_highlights",
+        "selection_backlog_assessed": False,
         "warning_count": len(issues) - issue_start,
         "study_notes": {
             "surface_count": len(study_surfaces),
@@ -862,6 +843,7 @@ def audit_course(course_dir: Path) -> dict[str, object]:
             blueprint_hash = file_sha256(blueprint)
 
     manifest_errors: list[str] = []
+    registered_blueprints: dict[str, Path] = {}
     if schema_version == WORKSPACE_SCHEMA_VERSION:
         manifest_errors = validate_manifest(course_dir)
         if manifest_errors:
@@ -878,6 +860,9 @@ def audit_course(course_dir: Path) -> dict[str, object]:
                 if not isinstance(entry, dict):
                     continue
                 lesson_path = course_dir / str(entry.get("path", ""))
+                lesson_id = str(entry.get("lesson_id", "")).strip()
+                if lesson_id:
+                    registered_blueprints[lesson_id] = lesson_path
                 lesson_errors = validate_blueprint(lesson_path)
                 if lesson_errors:
                     issues.append(
@@ -978,8 +963,16 @@ def audit_course(course_dir: Path) -> dict[str, object]:
     else:
         for contract in sorted(contract_dir.glob("*.json")):
             data, errors = validate_contract_file(contract)
-            if not errors and blueprint.is_file():
-                errors.extend(validate_blueprint_binding(data, blueprint))
+            if not errors:
+                contract_lesson_id = str(data.get("lesson_id", "")).strip()
+                contract_blueprint = registered_blueprints.get(contract_lesson_id)
+                if contract_blueprint is None:
+                    errors.append(
+                        "lesson blueprint manifest has no registered blueprint for "
+                        f"contract lesson_id {contract_lesson_id!r}"
+                    )
+                elif contract_blueprint.is_file():
+                    errors.extend(validate_blueprint_binding(data, contract_blueprint))
             contract_results.append(
                 {"path": str(contract), "valid": not errors, "errors": errors}
             )

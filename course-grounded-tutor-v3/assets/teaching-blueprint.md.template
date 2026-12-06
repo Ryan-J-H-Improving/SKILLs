@@ -8,6 +8,11 @@
 - Available scope: <one lecture, tutorial, lab, or other coherent lesson>
 - Total knowledge points: <number>
 - Last validated: <timestamp>
+- Pacing policy: grouped-v1
+- Planned exercise sets: <one per complete teaching unit; same as point total>
+- Planned answer actions: <sum of all A-to-R mappings in this lesson, normally at most 30>
+- Grouping rationale: <why these units belong together; supporting terms and slide bullets do not each create a quiz>
+- Session plan: <natural explanation breaks without extra checks; how the learner can pause and resume>
 
 ## Whole-Scope Narrative
 
@@ -22,6 +27,8 @@
 ### Point 1/<total>: <Stable title>
 
 - Point ID: <stable lesson-point ID, for example week-03-point-02>
+- Subtopics: <ordered small sections taught continuously before the one shared exercise>
+- Practice scope: <specific decisions tested; supporting details explained but not independently certified as practiced>
 - Previous dependency: <last concept or none for first point>
 - Why now: <connection to preceding point>
 - Course question: <problem or limitation resolved>
@@ -37,7 +44,7 @@
 - Worked example: <new complete demonstration>
 - Eligible relationships: <R1 = canonical relationship meaning; R2 = canonical relationship meaning; continue as needed>
 - Explanation mapping: <R1 = exact learner-visible explanation locator; R2 = exact learner-visible explanation locator>
-- Demonstration mapping: <R1 = exact worked-example step or durable note locator; R2 = exact worked-example step or durable note locator>
+- Demonstration mapping: <R1 = exact worked-example step or memory/teaching-evidence.md anchor; R2 = exact worked-example step or memory/teaching-evidence.md anchor; learner-note capture is not required>
 - Exercise coverage: <A1 -> R1; A2 -> R1; A3 -> R2; use 3-5 mappings and count every requested explanation or calculation separately>
 - Question-rubric boundary: <each relationship has one explicit prompt and one matching criterion; no hidden inference or marking requirement>
 - Difficulty: <why meaningful and how it differs from worked example>

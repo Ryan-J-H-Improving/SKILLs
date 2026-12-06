@@ -16,7 +16,7 @@ At the start or resumption of every teaching chat:
 4. Compare the active lesson's point total and order with the lesson-local progress denominator. Compare lesson presence and prerequisites with the cumulative course map.
 5. If all records agree and the blueprint status is `ready`, load the next point. Do not recompute a valid plan merely because the chat or model changed.
 6. If the manifest or active blueprint is absent, stale, cumulative, incomplete, or inconsistent, do not start formal teaching. Enter limited clarification, build or repair one lesson draft, and promote it with `scripts/validate_teaching_blueprint.py --promote --activate`.
-7. Repeat canonical resolution immediately before every durable course write. A chat-start audit becomes stale if the workspace is migrated while the chat remains open.
+7. Use bundled guarded writers for routine state, contract, and note updates. Before a direct/manual course-owned write, run `scripts/resolve_course_workspace.py --write-check`; rerun the full ready audit after any structural change or unresolved validation failure.
 
 The user does not need to request this analysis. Keep the user-facing preflight summary compact; the detailed record belongs in the blueprint.
 
@@ -33,6 +33,8 @@ For each source set:
 5. Separate course core, supporting prerequisites, AI-added bridges, and enrichment.
 6. Identify notation collisions, overloaded symbols, hidden prerequisites, abrupt source transitions, formula transformations, and visually dependent reasoning.
 7. Design coherent knowledge points around one relationship, method, decision, or concept family. Do not use slide count as the segmentation rule.
+
+Apply the lesson workload budget in `learning-pacing-protocol.md`. In new and repaired plans, each numbered Point is a complete teaching unit with ordered `Subtopics` and a bounded `Practice scope`; related smaller concepts share that unit's single exercise. Record and verify the actual lesson-wide exercise-set and answer-action totals before promotion.
 
 ## Novice Teaching Simulation
 
@@ -76,8 +78,10 @@ Each point in one registered lesson blueprint under `indexes/blueprints/` must r
 - Visual decision and source figure or teaching-aid plan.
 - One post-point exercise set plan, including tested relationships, cognitive actions, difficulty, and how it differs from the worked example.
 - Stable eligible relationship mappings such as `R1 = canonical relationship meaning`, each limited to a relationship that is explicitly explained and demonstrated. Relationship IDs are local to the Point ID.
-- An explanation mapping such as `R1 = notes/study-notes.md#exact-anchor` for every eligible relationship.
-- A demonstration mapping such as `R1 = notes/study-notes.md#worked-example-step` for every eligible relationship.
+- An explanation mapping such as `R1 = memory/teaching-evidence.md#exact-anchor` for every eligible relationship.
+- A demonstration mapping such as `R1 = memory/teaching-evidence.md#worked-example-step` for every eligible relationship. Exact delivered-turn locators or existing notes may also supply evidence. Do not force new learner notes merely to create these anchors; learner-note capture is selection-led.
+
+If a legacy lesson requires not-yet-written note anchors for future points, repair those future mappings once at the lesson boundary to teaching-memory or delivered-turn locators, using the normal blueprint validation and binding workflow. Preserve existing evidence and issued questions; do not silently change their locators or fabricate a note/evidence file. Existing real note anchors do not require migration.
 - An explicit exercise-action mapping such as `A1 -> R1; A2 -> R1; A3 -> R2`. Use three to five actions; distinct cognitive actions may test the same relationship without inventing extra relationships.
 - A question-rubric boundary stating the one explicit prompt and one criterion rule; do not plan hidden requirements.
 - Automatic-advance evidence and likely blocking misconceptions.
