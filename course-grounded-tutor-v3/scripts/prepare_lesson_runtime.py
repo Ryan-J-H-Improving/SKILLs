@@ -164,7 +164,11 @@ def turn_packet(course_dir: Path, requested: str = "") -> dict:
     number, total, title, point = records[ids.index(point_id)]
     weak = course_dir / "memory/weak-points.md"
     sections = re.split(r"(?m)^### ", weak.read_text(encoding="utf-8")) if weak.is_file() else []
-    related = [s.strip()[:350] for s in sections[1:] if point_id in s or title.casefold() in s.casefold()]
+    dependency = point.get("Previous dependency", "")
+    previous = records[ids.index(point_id)-1] if ids.index(point_id) else None
+    prior_ids = set(re.findall(r"\b[a-zA-Z0-9_.-]+-p(?:oint-)?\d+\b", dependency))
+    related = [s.strip()[:350] for s in sections[1:] if point_id in s or title.casefold() in s.casefold()
+               or any(pid in s for pid in prior_ids)]
     return {
         "version": SKILL_VERSION, "blueprint_sha256": digest,
         "progress": f"{number}/{total}", "title": title,
@@ -173,6 +177,11 @@ def turn_packet(course_dir: Path, requested: str = "") -> dict:
             "Exercise contract SHA256", "Blocking gaps", "Next action", "Learner load signal",
             "Automatic advance", "Remaining-lesson audit")},
         "weak_point_hints": related[-3:],
+        "bridge": {
+            "adjacent_topic_not_proof_of_learning": previous[2] if previous else None,
+            "prerequisite_ids_to_check": sorted(prior_ids),
+            "previous_question": previous[3].get("Course question") if previous else None,
+        },
         "point": {k: v for k, v in point.items() if k not in ("Explanation mapping", "Demonstration mapping")},
     }
 

@@ -57,6 +57,12 @@ python scripts/build_exercise_contract.py --course-dir <canonical-course-dir> --
 
 The builder copies the exact course ID, lesson ID, source fingerprint, tested relationship text, explanation locator, worked-example locator, and blueprint hash from the active validated blueprint. It validates the assembled contract, writes it atomically, and renders the learner-facing question. Display stdout verbatim. Do not run a duplicate dry-run first during a routine point; use dry-run workflows for migrations, unfamiliar legacy data, validator development, or recovery from a failed validation.
 
+## Transition and retrieval
+
+Open with the last verified decision or familiar case, its remaining limitation, then the new question that resolves it. Use the lecturer's actual transition. If weeks jump, follow conceptual prerequisites rather than treating the previous slide as a prerequisite. For a genuinely separate topic orient the learner to its new purpose instead of inventing a dependency. Explain new terminology through the case before summarizing. Reuse the learner's own correct phrasing when available.
+
+Use bridge and weak-point hints only to find evidence, not to infer a weakness or mastery. Prefer one previously corrected but not yet transferred relationship over random recall. Check its delivered explanation and worked example, then demonstrate any new integration. If it is already part of this point's authorized operation, fold it into one planned decision or plausible distractor. Never add a second request, a bonus question, or a new grading criterion. If it is not mapped, use it in explanation only. Do not rewrite pending sets. Record only demonstrated transfer, not incidental exposure. Skip optional retrieval during fatigue or unresolved confusion.
+
 ## Durable Writes
 
 Bundled writers recheck canonical role and the active evidence they own. Use them directly; do not precede every call with a full workspace audit.

@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.10.0
+# Course Grounded Tutor V3.11.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -7,6 +7,10 @@
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
 V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.11.0
+
+Connect adjacent decisions and reuse earlier misconceptions inside the existing action budget, without extra quizzes.
 
 ## What's New In V3.10.0
 
