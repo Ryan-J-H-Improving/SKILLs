@@ -317,9 +317,9 @@ def validate_blueprint(
             errors.append(
                 f"Point {number} needs 'R# = canonical relationship' mappings"
             )
-        if not 3 <= len(exercise_mappings) <= 5:
+        if not 1 <= len(exercise_mappings) <= 5:
             errors.append(
-                f"Point {number} Exercise coverage must contain 3-5 A# -> R# mappings"
+                f"Point {number} Exercise coverage must contain 1-5 A# -> R# mappings"
             )
         expected_action_ids = [f"A{item}" for item in range(1, len(action_ids) + 1)]
         if action_ids and action_ids != expected_action_ids:

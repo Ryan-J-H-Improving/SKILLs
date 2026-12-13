@@ -70,7 +70,7 @@ Before displaying progress or advancing, confirm that the validated blueprint, s
 
 Do not split first-exposure practice into guided and independent stages. After the explanation, provide one labeled `Knowledge-point exercise` set:
 
-- Default to three answer actions.
+- Use the adaptive budget in learning-pacing-protocol.md.
 - Use four or five only when the point contains several separately examinable operations.
 - Start at a meaningful course-appropriate level, not a trivial restatement.
 - Include interpretation, comparison, calculation, application, or explanation as appropriate to the subject.

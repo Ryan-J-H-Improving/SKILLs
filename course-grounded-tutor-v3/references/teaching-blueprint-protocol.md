@@ -82,7 +82,7 @@ Each point in one registered lesson blueprint under `indexes/blueprints/` must r
 - A demonstration mapping such as `R1 = memory/teaching-evidence.md#worked-example-step` for every eligible relationship. Exact delivered-turn locators or existing notes may also supply evidence. Do not force new learner notes merely to create these anchors; learner-note capture is selection-led.
 
 If a legacy lesson requires not-yet-written note anchors for future points, repair those future mappings once at the lesson boundary to teaching-memory or delivered-turn locators, using the normal blueprint validation and binding workflow. Preserve existing evidence and issued questions; do not silently change their locators or fabricate a note/evidence file. Existing real note anchors do not require migration.
-- An explicit exercise-action mapping such as `A1 -> R1; A2 -> R1; A3 -> R2`. Use three to five actions; distinct cognitive actions may test the same relationship without inventing extra relationships.
+- An explicit exercise-action mapping such as `A1 -> R1; A2 -> R1; A3 -> R2`. Use one to five actions according to learning-pacing-protocol.md; distinct cognitive actions may test the same relationship without inventing extra relationships.
 - A question-rubric boundary stating the one explicit prompt and one criterion rule; do not plan hidden requirements.
 - Automatic-advance evidence and likely blocking misconceptions.
 - Load risk and any planned concise treatment for low-priority content.

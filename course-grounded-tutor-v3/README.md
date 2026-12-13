@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.8.1
+# Course Grounded Tutor V3.9.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -7,6 +7,10 @@
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
 V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.9.0
+
+Adaptive learning sets, optional exact teaching excerpts and answer-cue diagnostics.
 
 ## What's New In V3.8.1
 
@@ -201,7 +205,7 @@ Each learning-mode knowledge point follows one stable cycle:
 3. Definitions, relationships, and course notation.
 4. Proactive validated visual when the reasoning is visual.
 5. Formula construction and a complete worked example when required.
-6. One validated exercise contract, normally three atomic answer actions, rendered verbatim.
+6. One validated exercise contract, one to five planned learning actions, rendered verbatim.
 7. Diagnostic marking and automatic advancement after a valid answer.
 
 The tutor does not add a second readiness quiz, repeat the worked example as homework, or ask whether to continue after successful completion.

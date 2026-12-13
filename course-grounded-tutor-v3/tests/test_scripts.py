@@ -399,6 +399,20 @@ class ExtractPdfFiguresTests(unittest.TestCase):
 
 
 class WorkspaceBlueprintAndMemoryTests(unittest.TestCase):
+    def test_compact_choice_and_delivery(self):
+        from build_exercise_contract import inspect_delivery
+        data = valid_contract()
+        data["actions"] = data["actions"][:1]
+        action = data["actions"][0]
+        action.update(response_type="single_choice", answer_key="B",
+                      options=[{"id": k, "text": v} for k, v in zip("ABC", ["one", "much longer", "two"])])
+        self.assertTrue(inspect_delivery(data))
+        evidence = action["teaching_evidence"]
+        with self.assertRaises(ValueError):
+            inspect_delivery(data, evidence["explanation_summary"])
+        inspect_delivery(data, evidence["explanation_summary"] + "\n" + evidence["worked_example_summary"])
+        self.assertFalse(any("atomic actions" in e for e in validate_contract(data)))
+
     def test_capture_preserves_old_selection_and_manual_edits(self):
         from upsert_study_note import upsert_note
         first = upsert_note("manual", "p1", "alpha", "1")
@@ -871,7 +885,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.8.1")
+        self.assertEqual(fields["created_with_skill_version"], "3.9.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
@@ -1714,7 +1728,7 @@ status:
         contract["actions"] = [*contract["actions"], extra, extra, extra]  # type: ignore[index]
         errors = validate_contract(contract)
         self.assertTrue(any("combine multiple requests" in error for error in errors))
-        self.assertTrue(any("requires 3-5 atomic actions" in error for error in errors))
+        self.assertTrue(any("requires 1-5 atomic actions" in error for error in errors))
 
     def test_exercise_contract_rejects_hidden_rubric_requirement(self) -> None:
         contract = valid_contract()

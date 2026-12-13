@@ -159,6 +159,22 @@ def build_contract(course_dir: Path, spec: dict[str, Any]) -> tuple[dict[str, An
     return data, blueprint
 
 
+def inspect_delivery(data, lesson_text=None):
+    warnings = []
+    for action in data["actions"]:
+        if lesson_text is not None:
+            evidence = action["teaching_evidence"]
+            excerpts = [evidence[k].strip() for k in ("explanation_summary", "worked_example_summary")]
+            if len(set(excerpts)) != 2 or any(not s or s not in lesson_text for s in excerpts):
+                raise ValueError(f"{action['id']}: missing distinct teaching and example excerpts")
+        if action.get("response_type") != "single_choice":
+            continue
+        sizes = sorted((len(o["text"].strip()), o["id"]) for o in action["options"])
+        if sizes[-1][0] > sizes[-2][0] and sizes[-1][1] == action["answer_key"]:
+            warnings.append(f"{action['id']}: unique longest key; check specificity and distractors")
+    return warnings
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--course-dir", required=True, type=Path)
@@ -168,7 +184,11 @@ def main() -> int:
     parser.add_argument("--promote", action="store_true")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--lesson-text", type=Path)
+    parser.add_argument("--check-quality", action="store_true", help="Private preflight; no writes")
     args = parser.parse_args()
+    if args.check_quality and (args.promote or args.render):
+        parser.error("quality review is read-only")
     if args.render and not args.promote:
         parser.error("--render requires --promote")
     course_dir = args.course_dir.resolve()
@@ -204,6 +224,13 @@ def main() -> int:
             errors.extend(validate_blueprint_binding(data, blueprint, args.progress))
         if errors:
             raise ValueError("; ".join(errors))
+        body = args.lesson_text.read_text(encoding="utf-8") if args.lesson_text else None
+        warnings = inspect_delivery(data, body)
+        if args.check_quality:
+            print("\n".join(warnings) or "No unique longest key")
+            return 0
+        if warnings:
+            print("Private review: possible choice length cues; check before delivery.", file=sys.stderr)
         atomic_write_text(output, json.dumps(data, ensure_ascii=False, indent=2))
         digest = contract_sha256(output)
         if args.render:
