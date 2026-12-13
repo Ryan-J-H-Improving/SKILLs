@@ -399,6 +399,29 @@ class ExtractPdfFiguresTests(unittest.TestCase):
 
 
 class WorkspaceBlueprintAndMemoryTests(unittest.TestCase):
+    def test_capture_preserves_old_selection_and_manual_edits(self):
+        from upsert_study_note import upsert_note
+        first = upsert_note("manual", "p1", "alpha", "1")
+        second = upsert_note(first, "p1", "beta", "2")
+        self.assertIn("alpha", second)
+        self.assertIn("beta", second)
+        self.assertEqual(second, upsert_note(second, "p1", "beta", "2"))
+        with self.assertRaises(ValueError):
+            upsert_note(second, "p1", "changed", "2")
+
+    def test_position_and_scoring_boundaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            course = Path(tmp) / "course"
+            path = write_blueprint(course)
+            from exercise_contract import validate_blueprint_binding
+            for pos in ("0/8", "99/8"):
+                self.assertTrue(validate_blueprint(path, pos))
+            errors = validate_blueprint_binding(valid_contract(), path, "1/8")
+            self.assertTrue(any("requires progress 2/8" in e for e in errors))
+            result = self.run_script("update_learning_state.py", "--course-dir", str(course),
+                                     "--topic", "x", "--scored", "yes", "--dry-run", check=False)
+            self.assertIn("validated --exercise-contract", result.stderr)
+
     def run_script(
         self, script: str, *args: str, check: bool = True
     ) -> subprocess.CompletedProcess[str]:
@@ -848,7 +871,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.8.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.8.1")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"

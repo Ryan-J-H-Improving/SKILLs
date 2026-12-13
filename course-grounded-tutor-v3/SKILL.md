@@ -3,10 +3,10 @@ name: course-grounded-tutor-v3
 description: Teach and review a course from lecture PDFs, transcripts, school questions, exams, datasets, and personalized learning memory. Use when an agent should identify the course from supplied materials, preserve locked language and course notation, follow validated lesson blueprints, prevent questions from testing untaught content, maintain cross-chat continuity, and optionally delegate high-cost source synthesis to ChatGPT without delegating routine teaching.
 license: MIT
 metadata:
-  version: "3.8.0"
+  version: "3.8.1"
 ---
 
-# Course Grounded Tutor V3.8.0
+# Course Grounded Tutor V3.8.1
 
 ## Purpose
 

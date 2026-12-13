@@ -31,8 +31,9 @@ Use `reference_mirror` only for discovery or recovery. Prefer `mirror_mode: poin
 - `taught`
 - `practiced`
 - `fragile`
-- `mastered`
-- `exam_ready`
+- `applied` (new-context transfer; record actual performance and answer actions)
+- `mastered` (independent construction, not recognition; require performance and answer actions)
+- `exam_ready` (independent exam_review evidence and marking criteria; never infer from routine choices)
 
 `taught` means explanation and demonstration were completed but no valid full point exercise evidence exists, including when the learner explicitly skipped practice. `practiced` requires valid evidence for every relationship claimed by the point. `fragile` requires a genuine learner misconception after valid tutor coverage.
 

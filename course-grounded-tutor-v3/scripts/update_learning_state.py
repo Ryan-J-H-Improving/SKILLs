@@ -239,7 +239,7 @@ def validate_limited_clarification(
     point_status = normalized(args.point_status or args.instruction_stage)
     exercise_status = normalized(args.exercise_status or args.practice_gate)
     forbidden = []
-    if point_status in {"teaching", "taught", "practiced", "mastered", "exam_ready"}:
+    if point_status in {"teaching", "taught", "practiced", "applied", "mastered", "exam_ready"}:
         forbidden.append("formal point status")
     if exercise_status or args.exercise_set_id.strip() or args.exercise_contract.strip():
         forbidden.append("exercise activity")
@@ -260,7 +260,8 @@ def formal_teaching_requested(args: argparse.Namespace) -> bool:
     point_status = normalized(args.point_status or args.instruction_stage)
     exercise_status = normalized(args.exercise_status or args.practice_gate)
     return (
-        point_status in {"teaching", "taught", "practiced", "mastered", "exam_ready"}
+        point_status in {"teaching", "taught", "practiced", "applied", "mastered", "exam_ready"}
+        or args.scored == "yes" or exercise_status == "failed"
         or bool(args.taught.strip())
         or normalized(args.blueprint_status) == "ready"
         or exercise_status in {"pending", "in_progress", "passed"}
@@ -346,8 +347,11 @@ def verify_formal_blueprint(
         parser.error("--point-id is required for formal teaching state updates")
     if not args.lesson_progress.strip():
         parser.error("--lesson-progress is required for formal teaching state updates")
-    if get_point_binding(blueprint_path, args.point_id) is None:
+    binding = get_point_binding(blueprint_path, args.point_id)
+    if binding is None:
         parser.error("point ID is not present in the validated blueprint")
+    if args.lesson_progress != binding["progress"]:
+        parser.error(f"point ID requires lesson progress {binding['progress']}")
 
     active_lesson = metadata.get("teaching.blueprint.active_lesson_id", "")
     point_lesson = lesson_id_from_point_id(args.point_id)
@@ -377,11 +381,12 @@ def load_exercise_contract(
     point_status = normalized(args.point_status or args.instruction_stage)
     advancing = normalized(args.auto_advance) == "yes" or point_status in {
         "practiced",
+        "applied",
         "mastered",
         "exam_ready",
     }
     requires_contract = (
-        exercise_status in {"pending", "in_progress", "passed"}
+        args.scored == "yes" or exercise_status in {"pending", "in_progress", "passed", "failed"}
         or advancing
         or (bool(args.exercise_set_id.strip()) and normalized(args.coverage_gate) == "passed")
     )
@@ -445,6 +450,15 @@ def load_exercise_contract(
     if mismatches:
         parser.error("exercise contract does not match state: " + "; ".join(mismatches))
 
+    if point_status in {"mastered", "exam_ready", "applied"}:
+        if not args.answer_actions.strip() or not args.user_performance.strip():
+            parser.error("advanced evidence requires answer actions and actual learner performance")
+        if point_status != "applied" and any(
+            a.get("response_type") == "single_choice" for a in data["actions"]
+        ):
+            parser.error("choice evidence alone cannot certify independent mastery")
+        if point_status == "exam_ready" and args.mode != "exam_review":
+            parser.error("exam_ready requires exam_review mode")
     args.exercise_contract_valid = True
     args.exercise_contract_resolved = relative_course_path(args.course_dir, contract_path)
     args.exercise_contract_hash = contract_sha256(contract_path)
@@ -455,6 +469,7 @@ def validate_advance(args: argparse.Namespace, parser: argparse.ArgumentParser) 
     effective_point_status = args.point_status or args.instruction_stage
     advancing = normalized(args.auto_advance) == "yes" or normalized(effective_point_status) in {
         "practiced",
+        "applied",
         "mastered",
         "exam_ready",
     }
@@ -621,6 +636,8 @@ def main() -> int:
         and normalized(args.coverage_gate) != "passed"
     ):
         parser.error("cannot record a learner weak point before the coverage gate passes")
+    if args.tutor_coverage_gap and args.scored == "yes":
+        parser.error("withdraw coverage gaps without scoring")
     validate_limited_clarification(args, parser)
     mirror_error = reference_mirror_write_error(args.course_dir)
     if mirror_error:

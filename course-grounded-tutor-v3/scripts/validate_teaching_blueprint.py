@@ -139,7 +139,8 @@ def get_point_binding(path: Path, point_id: str) -> dict[str, object] | None:
         return None
     text = path.read_text(encoding="utf-8", errors="replace")
     global_fields = parse_fields(text.split("## Knowledge-Point Plan", 1)[0])
-    for _, _, _, fields in point_field_records(text):
+    records = list(point_field_records(text))
+    for ordinal, (_, _, _, fields) in enumerate(records, 1):
         if fields.get("Point ID") != point_id:
             continue
         eligible_mapping = parse_relation_mapping(
@@ -158,6 +159,7 @@ def get_point_binding(path: Path, point_id: str) -> dict[str, object] | None:
             )
         }
         return {
+            "progress": f"{ordinal}/{len(records)}",
             "pacing_policy": global_fields.get("Pacing policy", ""),
             "source_fingerprint": global_fields.get("Source fingerprint", ""),
             "eligible_relationships": eligible_mapping,
@@ -382,6 +384,8 @@ def validate_blueprint(
             errors.append(
                 f"Progress denominator {progress_match.group(2)} does not match blueprint total {total}"
             )
+        elif total and not 1 <= int(progress_match.group(1)) <= total:
+            errors.append("Progress numerator outside the active lesson")
 
     return errors
 

@@ -338,6 +338,8 @@ def validate_blueprint_binding(
             f"{blueprint_fingerprint!r} != {contract_fingerprint!r}"
         )
 
+    if progress and progress.strip() != binding["progress"]:
+        errors.append(f"Point ID {point_id} requires progress {binding['progress']}")
     eligible = dict(binding["eligible_relationships"])
     explanation_mapping = dict(binding["explanation_mapping"])
     demonstration_mapping = dict(binding["demonstration_mapping"])

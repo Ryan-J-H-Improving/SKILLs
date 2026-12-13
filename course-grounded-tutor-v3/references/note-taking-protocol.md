@@ -28,7 +28,7 @@ For each selected entry:
 3. Preserve complete selected formulas and relevant symbol meanings, units, assumptions and operations in course notation. Add unselected parts of a formula only when required to make the selected expression correct and intelligible, not a whole-course formula inventory.
 4. Bold the core conclusion and every condition, negation or exception needed to interpret it correctly. Use **Must remember** only for genuinely identified memory targets. Keep other supporting prose readable without bolding every paragraph.
 5. If a source crop or generated figure materially improves understanding or recall of this selected content, add it without requiring a separate image request. Pass all three independent figure checks, embed it directly with its source/type and a short caption, and register its delivery. Do not add decorative images or unrelated topics.
-6. Save the selection provenance under `memory/note-selections/` using `assets/note-selection.json.template`. Use `scripts/upsert_study_note.py --selection-file <receipt.json>` for a point-note update; merge with existing selections in that point before replacing its managed block. Preserve old entries and user edits. A receipt records the learner's actual selection/request, not an invented authorization.
+6. Save the selection provenance under `memory/note-selections/` using `assets/note-selection.json.template`. Use `scripts/upsert_study_note.py --selection-file <receipt.json>` for a point-note update; submit only the new selection; its receipt hash identifies the capture. Preserve old entries and user edits. A receipt records the learner's actual selection/request, not an invented authorization.
 
 If the selected wording is incorrect, make the correction explicit and distinguish the learner's old statement from the correct course explanation. Mark a related genuine wrong-answer point in red and bold as specified in `note-emphasis-protocol.md`; never leave the false statement as the emphasized takeaway.
 
@@ -102,7 +102,7 @@ Rules:
 - Do not write source-only placeholders such as "Course figure: PDF p. 10" as the full content of a useful-figure note.
 - Prefer updating existing entries over appending duplicates.
 - Preserve useful course figures or AI teaching aids only when they help the user.
-- Use `scripts/upsert_study_note.py --selection-file <receipt.json>` only for selection-backed updates to an existing note surface. It replaces one managed point block atomically and preserves the rest of the file.
+- Use `scripts/upsert_study_note.py --selection-file <receipt.json>` only for selection-backed updates to an existing note surface. It appends one capture to the managed point block atomically and preserves the rest of the file.
 - When the central index exceeds about 64 KB or contains detailed material for more than three lessons, prefer an existing linked lesson-local note surface for new detail. Keep the central file concise; size alone is a maintenance signal, not a teaching blocker.
 
 Use this shape:
