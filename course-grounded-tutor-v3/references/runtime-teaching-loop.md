@@ -9,8 +9,8 @@ Keep routine knowledge-point turns fast without weakening source, blueprint, exe
 At chat start, after context compression, after a model change, or after course sources or the active blueprint change:
 
 1. Resolve the canonical workspace with `resolve_course_workspace.py --require-ready`; this performs one full ready audit.
-2. Load the locked language and subject profile, current state, active weak points, cumulative course map, and the protocols needed for the current mode.
-3. Run `scripts/prepare_lesson_runtime.py build --course-dir <canonical-course-dir>`.
+2. Load locked languages, subject profile and current mode rules once. Use the turn packet for active state and targeted hints. Load detailed weakness records or course-map sections only where relevant.
+3. Use the read-only turn command below; no cache build or full log replay required.
 4. Keep the returned skill version, active lesson ID, blueprint path, blueprint hash, and source fingerprint as the session runtime identity.
 
 Do not reread the complete skill, all protocol files, the full blueprint, all notes, or all historical contracts before every learner answer while that identity remains unchanged.
@@ -28,10 +28,10 @@ After compression or interrupted delivery, load current state and only the issue
 Before teaching the next point, run:
 
 ```bash
-python scripts/prepare_lesson_runtime.py show --course-dir <canonical-course-dir> --point-id <stable-point-id> --format text
+python scripts/prepare_lesson_runtime.py turn --course-dir <canonical-course-dir>
 ```
 
-The command rejects a runtime whose active blueprint path, blueprint hash, schema, or skill version changed. Rebuild instead of trusting stale output.
+Reuse this packet within the turn. Current state describes the last recorded point; request `--point-id <next-id>` only after authorized advancement. Respect stops and blocks. Resume pending sets from their bound contract, never regenerate them. The packet omits builder-injected locators; for detailed inspection use build then show. If state conflicts, resolve and audit before resuming.
 
 Teach from the returned point block and already loaded session context. Reopen the registered source locator only when:
 

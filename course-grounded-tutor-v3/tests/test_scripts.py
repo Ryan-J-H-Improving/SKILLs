@@ -399,6 +399,17 @@ class ExtractPdfFiguresTests(unittest.TestCase):
 
 
 class WorkspaceBlueprintAndMemoryTests(unittest.TestCase):
+    def test_turn_packet_is_read_only_and_rejects_jump(self):
+        from prepare_lesson_runtime import turn_packet
+        with tempfile.TemporaryDirectory() as tmp:
+            course = self.make_ready_course(Path(tmp) / ".ai-course-tutor", "turn-course")
+            state = course / "memory/learning-state.md"
+            before = state.read_bytes()
+            self.assertEqual(turn_packet(course)["progress"], "1/1")
+            with self.assertRaises(ValueError):
+                turn_packet(course, "not-next")
+            self.assertEqual(before, state.read_bytes())
+
     def test_compact_choice_and_delivery(self):
         from build_exercise_contract import inspect_delivery
         data = valid_contract()
@@ -885,7 +896,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.9.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.10.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
