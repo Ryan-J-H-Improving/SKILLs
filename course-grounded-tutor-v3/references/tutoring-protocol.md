@@ -53,7 +53,7 @@ Never respond to confusion about an inner term by explaining only an outer facto
 
 After teaching, ask one set only:
 
-- Three answer actions by default; four or five only when justified by distinct examinable operations.
+- Use the adaptive action budget in learning-pacing-protocol.md; four or five only when justified by distinct examinable operations.
 - Meaningful difficulty from the first item. `Meaningful` may still be scaffolded, but it must require a decision or explanation rather than copying a sentence.
 - Cover the point's complete intended scope without introducing the next point.
 - Use a new context, values, representation, or reasoning direction rather than cloning the worked example.

@@ -12,7 +12,7 @@ For new plans, the blueprint Point is a complete teaching unit, not each slide b
 
 ## Lesson Workload Budget
 
-New and repaired blueprints use `Pacing policy: grouped-v1`. Plan the whole lesson's workload before teaching, normally with at most **10 teaching units / exercise sets and 30 atomic answer actions**. Fewer units are appropriate for shorter lessons; do not inflate them to reach a target. Keep the usual three questions per completed unit, using four or five only for distinct required operations. These are lesson totals, not per-session limits that reset when a new chat starts.
+New and repaired blueprints use `Pacing policy: grouped-v1`. Plan the whole lesson's workload before teaching, normally with at most **10 teaching units / exercise sets and 30 atomic answer actions**. Fewer units are appropriate for shorter lessons; do not inflate them to reach a target. Plan 1-2 actions for a supporting concept, 2-3 for an ordinary unit and 3-5 for distinct complex operations. Minimize load subject to complete coverage. Never pad a set. Preserve existing validated plans and already issued questions. These are lesson totals, not per-session limits that reset when a new chat starts.
 
 Record `Planned exercise sets`, `Planned answer actions`, `Grouping rationale`, and `Session plan` in the blueprint. Counts must equal the actual point and A-to-R mappings. Promotion blocks an excess unless an explicit learner request for the extended workload and its durable evidence are recorded. Long sources alone are not permission for unlimited quizzes. Exam simulations requested in their original format may retain their own explicitly agreed length.
 
@@ -41,7 +41,7 @@ Recover this from adjacent slides and the matching transcript passage. If both s
 
 First-exposure learning has one exercise set per point, not a readiness set followed by an independent set.
 
-- Default to three answer actions.
+- Use the adaptive budget above.
 - Increase to four or five only for distinct examinable operations.
 - Do not generate separate exercises for supporting terms unless they are genuine course targets.
 - Do not repeat the worked example or ask multiple near-identical recognition questions.

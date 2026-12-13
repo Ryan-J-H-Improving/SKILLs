@@ -28,7 +28,7 @@ SECOND_REQUEST_RE = re.compile(
 CHOICE_FIELDS = {"options", "answer_key"}
 
 ACTION_LIMITS = {
-    "learning_post_point": (3, 5),
+    "learning_post_point": (1, 5),
     "learning_targeted_repair": (1, 3),
     "exam_review": (3, 15),
     "cold_diagnostic": (1, 15),
@@ -338,6 +338,8 @@ def validate_blueprint_binding(
             f"{blueprint_fingerprint!r} != {contract_fingerprint!r}"
         )
 
+    if progress and progress.strip() != binding["progress"]:
+        errors.append(f"Point ID {point_id} requires progress {binding['progress']}")
     eligible = dict(binding["eligible_relationships"])
     explanation_mapping = dict(binding["explanation_mapping"])
     demonstration_mapping = dict(binding["demonstration_mapping"])

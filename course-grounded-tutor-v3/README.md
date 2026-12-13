@@ -1,4 +1,4 @@
-# Course Grounded Tutor V3.8.0
+# Course Grounded Tutor V3.12.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -7,6 +7,28 @@
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
 V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+
+## What's New In V3.12.0
+
+Weekly close now updates a single dependency-ordered midterm/final digest per course. Personal weekly notes remain selection-led.
+
+The automatic digest is separate from personal highlights. Its publisher checks topic continuity, local links, size and manual changes. The teaching agent must actually run the weekly-close procedure; it is not a scheduled service.
+
+## What's New In V3.11.0
+
+Connect adjacent decisions and reuse earlier misconceptions inside the existing action budget, without extra quizzes.
+
+## What's New In V3.10.0
+
+Load a compact turn packet from validated blueprints and managed state without rebuilding unchanged runtimes.
+
+## What's New In V3.9.0
+
+Adaptive learning sets, optional exact teaching excerpts and answer-cue diagnostics.
+
+## What's New In V3.8.1
+
+Validate point positions and scoring evidence. Preserve earlier highlights on incremental capture.
 
 ## What's New In V3.8.0
 
@@ -197,7 +219,7 @@ Each learning-mode knowledge point follows one stable cycle:
 3. Definitions, relationships, and course notation.
 4. Proactive validated visual when the reasoning is visual.
 5. Formula construction and a complete worked example when required.
-6. One validated exercise contract, normally three atomic answer actions, rendered verbatim.
+6. One validated exercise contract, one to five planned learning actions, rendered verbatim.
 7. Diagnostic marking and automatic advancement after a valid answer.
 
 The tutor does not add a second readiness quiz, repeat the worked example as homework, or ask whether to continue after successful completion.
@@ -356,6 +378,10 @@ python scripts/resolve_course_workspace.py \
 Prepare the active lesson once, then retrieve one point at a time:
 
 ```bash
+# Normal turn after resolving the canonical workspace:
+python scripts/prepare_lesson_runtime.py turn --course-dir "<canonical-course-dir>"
+
+# Optional full cached inspection:
 python scripts/prepare_lesson_runtime.py build \
   --course-dir .ai-course-tutor/courses/example-course-2026-s1
 

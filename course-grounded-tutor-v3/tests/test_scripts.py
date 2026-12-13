@@ -399,6 +399,76 @@ class ExtractPdfFiguresTests(unittest.TestCase):
 
 
 class WorkspaceBlueprintAndMemoryTests(unittest.TestCase):
+    def test_digest_is_separate_idempotent_and_protects_edits(self):
+        from publish_revision import publish
+        with tempfile.TemporaryDirectory() as tmp:
+            course = self.make_ready_course(Path(tmp) / ".ai-course-tutor", "digest-course")
+            state = course / "memory/learning-state.md"
+            before = state.read_bytes()
+            ref = state.relative_to(tmp).as_posix()
+            body = "# Review\n<!-- topic:a -->\n## A\n**contrast** [Source](<" + ref + ">)"
+            self.assertFalse(publish(course, body).exists())
+            out = publish(course, body, True)
+            stamp = out.stat().st_mtime_ns
+            publish(course, body, True)
+            self.assertEqual(stamp, out.stat().st_mtime_ns)
+            for bad in (body.replace("topic:a", "topic:b"), body.replace(ref, "../bad"), body+"x"*6500):
+                with self.assertRaises(ValueError):
+                    publish(course, bad, True)
+            out.write_text("my edit", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                publish(course, body, True)
+            self.assertEqual(state.read_bytes(), before)
+
+    def test_turn_packet_is_read_only_and_rejects_jump(self):
+        from prepare_lesson_runtime import turn_packet
+        with tempfile.TemporaryDirectory() as tmp:
+            course = self.make_ready_course(Path(tmp) / ".ai-course-tutor", "turn-course")
+            state = course / "memory/learning-state.md"
+            before = state.read_bytes()
+            self.assertEqual(turn_packet(course)["progress"], "1/1")
+            self.assertIsNone(turn_packet(course)["bridge"]["previous_question"])
+            with self.assertRaises(ValueError):
+                turn_packet(course, "not-next")
+            self.assertEqual(before, state.read_bytes())
+
+    def test_compact_choice_and_delivery(self):
+        from build_exercise_contract import inspect_delivery
+        data = valid_contract()
+        data["actions"] = data["actions"][:1]
+        action = data["actions"][0]
+        action.update(response_type="single_choice", answer_key="B",
+                      options=[{"id": k, "text": v} for k, v in zip("ABC", ["one", "much longer", "two"])])
+        self.assertTrue(inspect_delivery(data))
+        evidence = action["teaching_evidence"]
+        with self.assertRaises(ValueError):
+            inspect_delivery(data, evidence["explanation_summary"])
+        inspect_delivery(data, evidence["explanation_summary"] + "\n" + evidence["worked_example_summary"])
+        self.assertFalse(any("atomic actions" in e for e in validate_contract(data)))
+
+    def test_capture_preserves_old_selection_and_manual_edits(self):
+        from upsert_study_note import upsert_note
+        first = upsert_note("manual", "p1", "alpha", "1")
+        second = upsert_note(first, "p1", "beta", "2")
+        self.assertIn("alpha", second)
+        self.assertIn("beta", second)
+        self.assertEqual(second, upsert_note(second, "p1", "beta", "2"))
+        with self.assertRaises(ValueError):
+            upsert_note(second, "p1", "changed", "2")
+
+    def test_position_and_scoring_boundaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            course = Path(tmp) / "course"
+            path = write_blueprint(course)
+            from exercise_contract import validate_blueprint_binding
+            for pos in ("0/8", "99/8"):
+                self.assertTrue(validate_blueprint(path, pos))
+            errors = validate_blueprint_binding(valid_contract(), path, "1/8")
+            self.assertTrue(any("requires progress 2/8" in e for e in errors))
+            result = self.run_script("update_learning_state.py", "--course-dir", str(course),
+                                     "--topic", "x", "--scored", "yes", "--dry-run", check=False)
+            self.assertIn("validated --exercise-contract", result.stderr)
+
     def run_script(
         self, script: str, *args: str, check: bool = True
     ) -> subprocess.CompletedProcess[str]:
@@ -848,7 +918,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.8.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.12.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
@@ -1691,7 +1761,7 @@ status:
         contract["actions"] = [*contract["actions"], extra, extra, extra]  # type: ignore[index]
         errors = validate_contract(contract)
         self.assertTrue(any("combine multiple requests" in error for error in errors))
-        self.assertTrue(any("requires 3-5 atomic actions" in error for error in errors))
+        self.assertTrue(any("requires 1-5 atomic actions" in error for error in errors))
 
     def test_exercise_contract_rejects_hidden_rubric_requirement(self) -> None:
         contract = valid_contract()

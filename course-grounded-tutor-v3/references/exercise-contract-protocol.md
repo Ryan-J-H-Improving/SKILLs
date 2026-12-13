@@ -35,7 +35,7 @@ Prefer the reduced input shape in `assets/exercise-spec.json.template` with `scr
 
 Use these exercise kinds:
 
-- `learning_post_point`: 3-5 atomic actions.
+- `learning_post_point`: 1-5 atomic actions under the adaptive workload plan.
 - `learning_targeted_repair`: 1-3 atomic actions covering only unresolved relationships.
 - `exam_review`: 3-15 atomic actions; preserve the school paper's complexity while maintaining evidence and rubric symmetry.
 - `cold_diagnostic`: 1-15 atomic actions, only when explicitly requested and clearly labeled unscored unless the user requests scoring.
@@ -46,7 +46,9 @@ New exercises default to `response_type: single_choice`. Each action supplies `o
 
 The renderer displays the question first, then the complete local premise, then one option per separated line. It emphasizes the entire question, shared context, local premise, and every option equally so required details are not visually demoted. Keep stored option text free of manual bold, HTML, answer ticks, or correctness annotations; the renderer applies uniform emphasis. The private key, evidence, and rubric are never rendered.
 
-Check that exactly one answer is defensible under the stated conditions, distractors use taught terms, and emphasis/length/wording does not cue the key. Vary correct-option positions without a predictable pattern. Use a new scenario or decision, not a copied example or a trivial definition match. For a long school-style scenario, preserve its context and reasoning load; changing the response format must not simplify its substance. Promoted historical contracts remain immutable and retain their original short-answer format when no `response_type` is present. Use a new set ID when replacing a pending exercise.
+Before promotion, compare EACH action (including distractors, implied prerequisites and criterion) to the FINAL learner-visible explanation and a different worked case, not just the blueprint. Locate the precise teaching sentences; repair missing reasoning before issuing. For high-risk synthesis, prior gaps or interrupted delivery, pass `--lesson-text <exact teaching body without quiz>` to the builder with distinct literal excerpts as explanation_summary and worked_example_summary. This checks presence, not meaning. At scoring, withdraw any item missing from actual delivery. Never expose review output to learners.
+
+Use plausible taught misconceptions as distractors. Review `--check-quality` before freezing a questionable draft; match specificity, qualifications and syntax rather than padding options. Check that exactly one answer is defensible under the stated conditions, distractors use taught terms, and emphasis/length/wording does not cue the key. Vary correct-option positions without a predictable pattern. Use a new scenario or decision, not a copied example or a trivial definition match. For a long school-style scenario, preserve its context and reasoning load; changing the response format must not simplify its substance. Promoted historical contracts remain immutable and retain their original short-answer format when no `response_type` is present. Use a new set ID when replacing a pending exercise.
 
 Record choice evidence as choice-based application or recognition. Correct choices across all planned relationships can support `practiced`, but never assert unaided derivation, free-response construction, or full `mastered` from option selection alone. If the learner requests a real exam-format simulation, honor that explicit format choice and state any difference from choice-based practice.
 

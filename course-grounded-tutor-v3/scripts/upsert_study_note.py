@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -45,14 +46,26 @@ def validate_selection(path: Path, point_id: str) -> None:
             raise ValueError(f"selection {field} must record the actual learner selection or request")
 
 
-def upsert_note(text: str, point_id: str, content: str) -> str:
+def upsert_note(text: str, point_id: str, content: str, receipt_id: str = "") -> str:
     start, end = managed_markers(point_id)
     if "course-grounded-tutor:study-point:" in content:
         raise ValueError("content file must not contain managed study-point markers")
-    block = f"{start}\n{content.strip()}\n{end}"
+    if text.count(start) != text.count(end) or text.count(start) > 1 or text.find(start) > text.find(end):
+        raise ValueError("ambiguous note markers; review the original before writing")
+    if "course-grounded-tutor:capture:" in content:
+        raise ValueError("reserved capture marker")
+    marker = f"<!-- course-grounded-tutor:capture:{receipt_id} -->"
+    entry = (marker + "\n" if receipt_id else "") + content.strip()
+    block = f"{start}\n{entry}\n{end}"
     pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
-    if pattern.search(text):
-        return pattern.sub(lambda _match: block, text, count=1).rstrip() + "\n"
+    existing = pattern.search(text)
+    if existing:
+        if entry in existing.group() and (receipt_id or content.strip() in existing.group().splitlines()):
+            return text
+        if receipt_id and marker in existing.group():
+            raise ValueError("selection already captured with other content; review changes")
+        offset = existing.end() - len(end)
+        return text[:offset] + "\n" + entry + "\n" + text[offset:]
     mistake_heading = re.search(r"(?mi)^##\s+(?:Mistake Review|错题整理|错题回顾)\s*$", text)
     if mistake_heading:
         prefix = text[:mistake_heading.start()].rstrip()
@@ -103,11 +116,16 @@ def main() -> int:
         content = args.content_file.read_text(encoding="utf-8")
         if not content.strip():
             raise ValueError("content file is empty")
-        updated = upsert_note(note.read_text(encoding="utf-8"), args.point_id, content)
+        receipt_id = hashlib.sha256(json.dumps(json.loads(selection.read_text(encoding="utf-8")), sort_keys=True).encode()).hexdigest()
+        original = note.read_bytes()
+        updated = upsert_note(original.decode("utf-8"), args.point_id, content, receipt_id)
         if args.dry_run:
             print(f"Study-note upsert dry-run passed: {note}")
         else:
-            atomic_write_text(note, updated)
+            if note.read_bytes() != original:
+                raise ValueError("note changed during capture; reread it")
+            if updated != original.decode("utf-8"):
+                atomic_write_text(note, updated)
             print(f"Study-note point updated: {note}")
         return 0
     except (OSError, ValueError, PermissionError) as error:

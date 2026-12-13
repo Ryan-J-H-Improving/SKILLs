@@ -83,7 +83,7 @@ def migrate_point_block(block: str, lesson_id: str, position: int) -> str:
         block = pattern.sub(
             lambda match: (
                 f"- Legacy exercise coverage: {match.group(1)}\n"
-                "- Exercise coverage: <MIGRATION REQUIRED: map 3-5 actions as "
+                "- Exercise coverage: <MIGRATION REQUIRED: map 1-5 actions as "
                 "A1 -> R1; A2 -> R2; A3 -> R3>"
             ),
             block,
@@ -92,7 +92,7 @@ def migrate_point_block(block: str, lesson_id: str, position: int) -> str:
         lines = block.splitlines()
     elif "Exercise coverage" not in fields:
         additions.append(
-            "- Exercise coverage: <MIGRATION REQUIRED: map 3-5 actions as "
+            "- Exercise coverage: <MIGRATION REQUIRED: map 1-5 actions as "
             "A1 -> R1; A2 -> R2; A3 -> R3>"
         )
 
