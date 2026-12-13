@@ -3,10 +3,10 @@ name: course-grounded-tutor-v3
 description: Teach and review a course from lecture PDFs, transcripts, school questions, exams, datasets, and personalized learning memory. Use when an agent should identify the course from supplied materials, preserve locked language and course notation, follow validated lesson blueprints, prevent questions from testing untaught content, maintain cross-chat continuity, and optionally delegate high-cost source synthesis to ChatGPT without delegating routine teaching.
 license: MIT
 metadata:
-  version: "3.11.0"
+  version: "3.12.0"
 ---
 
-# Course Grounded Tutor V3.11.0
+# Course Grounded Tutor V3.12.0
 
 ## Purpose
 
@@ -58,6 +58,7 @@ Load only the references needed for the current task. Load the relevant protocol
 - `references/subject-format-profiles.md`: read when selecting or changing the stable course teaching structure.
 - `references/tutoring-protocol.md`: read for learning-mode explanations, exercises, marking, and remediation.
 - `references/exam-review-protocol.md`: read for past papers, sample exams, mock exams, exam-style drills, marking, and answer release.
+- `references/semester-review.md`: mandatory at weekly close and recovery of missed closes. Use `scripts/publish_revision.py` to update the independent cumulative exam digest automatically. This is the only exception to selection-led capture.
 - `references/note-taking-protocol.md`: read when updating study notes, course maps, formula sheets, figures, or mistake reviews.
 - `references/note-emphasis-protocol.md`: read when formatting selected notes, memory targets, or red/bold wrong-answer corrections.
 - `references/concept-map-protocol.md`: read after terminology-heavy teaching or when updating term relationships.
@@ -92,7 +93,7 @@ Recognize duplicate delivery only from a stable message/submission ID when avail
 10. After preparing the complete point explanation and worked example for publication in the same final reply, or after delivering them previously, create exactly one post-point exercise specification from `assets/exercise-spec.json.template`. Use the adaptive learning budget (1-5 actions) planned for this point. Verify each operation against the actual final explanation and different worked case, including distractors; the plan is not delivery. Complete three fresh audits, then use `scripts/build_exercise_contract.py --promote --render` to inject exact blueprint bindings, validate, atomically store, and render the immutable contract in one operation. Display stdout verbatim. Do not run a duplicate dry-run during a routine point, create separate readiness-check and independent-practice stages, or add requests outside the rendered contract.
 11. Mark the user's answer diagnostically in learning mode. If every required action is correct and the user expresses no unresolved uncertainty, update progress and begin the next point immediately in the same response. Do not ask whether to continue. A message such as `continue`, `okay`, or `no problem` is a pacing signal only and is never mastery evidence.
 12. If an answer reveals an error, first audit tutor coverage. Withdraw any inadequately taught item as `Not counted - tutor coverage gap`. Otherwise give one concise repair and one new targeted item that tests the failed relationship without repeating the original question. If the error remains, ask for the user's current mental model, correct it, and pause automatic advancement until the relationship is demonstrated.
-13. Update durable state after a point completes, a real misconception changes, the active lesson blueprint changes, or the session stops. Prefer `scripts/update_learning_state.py --state-json <file>` using `assets/state-update.json.template`; the script rejects mirrors and unknown fields, reopens the active registered blueprint even on non-advancing updates, rejects contracts outside the canonical course, records hashes, and writes atomically. Learner notes are selection-led: organize only the learner's highlights/underlines or explicitly requested scope, with necessary supplements, useful validated images and emphasis. Use `scripts/upsert_study_note.py --selection-file <receipt.json>` for a narrow authorized update. Keep automatic teaching evidence and misconception memory separate from user notes. Do not rewrite the cumulative course map merely because progress advanced, and update the figure register only when figure state changes.
+13. Update durable state after a point completes, a real misconception changes, the active lesson blueprint changes, or the session stops. Prefer `scripts/update_learning_state.py --state-json <file>` using `assets/state-update.json.template`; the script rejects mirrors and unknown fields, reopens the active registered blueprint even on non-advancing updates, rejects contracts outside the canonical course, records hashes, and writes atomically. At verified weekly completion update the semester digest per `references/semester-review.md`. Other learner notes are selection-led: organize only the learner's highlights/underlines or explicitly requested scope, with necessary supplements, useful validated images and emphasis. Use `scripts/upsert_study_note.py --selection-file <receipt.json>` for a narrow authorized update. Keep automatic teaching evidence and misconception memory separate from user notes. Do not rewrite the cumulative course map merely because progress advanced, and update the figure register only when figure state changes.
 14. In exam-review mode, map exam topics and school style first, then use one exam-style set per reviewed topic at source-matched complexity. Mark strictly and follow the answer-release rule.
 15. Stop immediately when the user signals fatigue, anger, pause, or session completion. Do not append another question, recap quiz, or continuation prompt. Preserve the last stable point and the exact blocking issue for later recovery.
 
@@ -128,7 +129,7 @@ The bundled scripts enforce structure, status transitions, stable identifiers, c
 ## Non-Negotiable Rules
 
 - Do not change `reply_language` or `note_language` without an explicit durable user request.
-- Do not create or expand learner notes merely because teaching, correction, or exam analysis occurred. User highlights or an explicit note request control capture. Never pretend to see a selection the host has not exposed; keep gates' teaching evidence in memory or delivered-turn locators instead.
+- Except for the weekly-close semester digest, do not create or expand learner notes merely because teaching, correction, or exam analysis occurred. User highlights or an explicit note request control capture. Never pretend to see a selection the host has not exposed; keep gates' teaching evidence in memory or delivered-turn locators instead.
 - In feedback and relevant selected notes, mark genuine wrong-answer relationships with red/bold corrected-rule captions per `references/note-emphasis-protocol.md`, with a bold explicit-label fallback where color is unsupported. Tutor coverage failures are not learner errors.
 - Do not teach from an unvalidated or stale blueprint when sufficient source material exists to build one.
 - Do not combine several lessons into one active blueprint. Preserve course-wide sequencing in the course map and keep each lesson's point denominator local.

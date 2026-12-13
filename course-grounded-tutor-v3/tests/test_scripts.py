@@ -399,6 +399,27 @@ class ExtractPdfFiguresTests(unittest.TestCase):
 
 
 class WorkspaceBlueprintAndMemoryTests(unittest.TestCase):
+    def test_digest_is_separate_idempotent_and_protects_edits(self):
+        from publish_revision import publish
+        with tempfile.TemporaryDirectory() as tmp:
+            course = self.make_ready_course(Path(tmp) / ".ai-course-tutor", "digest-course")
+            state = course / "memory/learning-state.md"
+            before = state.read_bytes()
+            ref = state.relative_to(tmp).as_posix()
+            body = "# Review\n<!-- topic:a -->\n## A\n**contrast** [Source](<" + ref + ">)"
+            self.assertFalse(publish(course, body).exists())
+            out = publish(course, body, True)
+            stamp = out.stat().st_mtime_ns
+            publish(course, body, True)
+            self.assertEqual(stamp, out.stat().st_mtime_ns)
+            for bad in (body.replace("topic:a", "topic:b"), body.replace(ref, "../bad"), body+"x"*6500):
+                with self.assertRaises(ValueError):
+                    publish(course, bad, True)
+            out.write_text("my edit", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                publish(course, body, True)
+            self.assertEqual(state.read_bytes(), before)
+
     def test_turn_packet_is_read_only_and_rejects_jump(self):
         from prepare_lesson_runtime import turn_packet
         with tempfile.TemporaryDirectory() as tmp:
@@ -897,7 +918,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.11.0")
+        self.assertEqual(fields["created_with_skill_version"], "3.12.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"

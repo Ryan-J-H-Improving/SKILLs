@@ -76,6 +76,8 @@ Keep the cumulative course map structural. Do not rewrite it merely because the 
 
 Keep required teaching evidence in memory or exact delivered-turn locators; do not create unsolicited learner notes to satisfy exercise evidence. A useful figure in chat does not itself authorize a new note topic. For a selected note entry, however, proactively embed a useful validated figure and necessary clarifications.
 
+At the end of the last assigned lesson for the week, check actual completion and follow `semester-review.md` to refresh the semester digest without a learner request. Never infer closure from position alone.
+
 ## Note Surface Size
 
 When the central study-note index exceeds about 64 KB or already contains detailed content for more than three lessons, prefer an existing linked lesson-local note surface for new detailed point blocks. Keep `notes/study-notes.md` as a concise index. Creating a new detailed surface still requires linking it from the index in the same reviewed update.

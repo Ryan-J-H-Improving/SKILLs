@@ -17,6 +17,8 @@
 
 ## User-Selected Capture
 
+For the separate automatic midterm/final digest see `semester-review.md`. The rules below govern personal notes, not that digest.
+
 The learner chooses what belongs in their notes. Capture only text they highlighted, underlined, selected, quoted for saving, or explicitly asked to record. Treat an explicit note request as a selection of its stated scope, not permission to summarize the entire course. Finishing a point, correcting an error, finding an exam topic, or using a good teaching image does not independently authorize a note entry.
 
 Accept visible chat selections, annotated PDFs, screenshots of markings, or pasted excerpts. Use the selected range and its source/turn/page locator. If the host does not expose a selection, ask for the excerpt or marked screenshot once; never claim to have read invisible highlights. If an annotation is unreadable or its boundary matters, ask rather than guess. Preserve already visible selections across context recovery.
