@@ -1,4 +1,6 @@
-# Course Grounded Tutor V3.12.0
+# Course Grounded Tutor V4.1.0
+
+**English** · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
@@ -6,7 +8,24 @@
 
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
 
-V3.5.0 adds an optional ChatGPT delegation boundary for expensive preparation and review while keeping routine knowledge-point teaching on the validated local fast path.
+## Start in one message
+
+Install the **whole** `course-grounded-tutor-v3` folder ([instructions](#installation)), then attach your slides and a matching transcript:
+
+> Use $course-grounded-tutor-v3. Teach in English, keep my notes in Japanese and continue in English even when I ask in Chinese.
+
+Reading a translated guide changes no course settings. New exercise labels follow the locked reply language for English, Simplified or Traditional Chinese, Japanese, Korean and Spanish. Titles and answer instructions are authored by the teaching agent. Previously issued sets keep their stored presentation. Use inline code for expressions like `x ** 2`.
+
+## V4: Smaller teaching loop, same course files
+
+Open with one command. After a correct answer, save evidence and return the authorized next unit in one call. Preparation, exam review, recovery and notes load their own instructions only when needed.
+
+- **Compatible:** keep the existing installation name, course schema, V3.1 blueprints and issued contracts. No reset or automatic migration. Rebuild optional cached inspection files after a version change.
+- **Validation:** reuse parsed blueprints by exact content in bounded process-local caches. Always check point positions, contract data and registered hashes. History outside the single managed block cannot supply current evidence.
+- **Recovery:** a saved update is not a request to retry the write. On `resume_required`, resolve again. A lesson boundary is a cue to check weekly completion, never proof of it.
+
+<details>
+<summary>Earlier releases</summary>
 
 ## What's New In V3.12.0
 
@@ -146,7 +165,9 @@ V3.1.3 closed the remaining cross-workspace creation gap in the V3.1.2 single-wr
 - **Deterministic rendering:** validated contract data is rendered by a script and shown verbatim, preventing last-moment prompt drift.
 - **Hard state enforcement:** `coverage-gate passed` is rejected without a valid contract matching the point, source fingerprint, and exercise-set ID.
 
-## Why V3
+</details>
+
+## Why Course-Grounded Tutoring
 
 AI tutoring often fails even when the right materials were uploaded:
 
@@ -367,15 +388,15 @@ python scripts/validate_teaching_blueprint.py \
   --progress 2/10 --promote --activate --report text
 ```
 
-Resolve and fully audit a path at session start:
+Resolve, fully audit and retrieve the current teaching packet at session start:
 
 ```bash
 python scripts/resolve_course_workspace.py \
   --course-dir .ai-course-tutor/courses/example-course-2026-s1 \
-  --require-ready
+  --turn
 ```
 
-Prepare the active lesson once, then retrieve one point at a time:
+Only when the current packet is no longer sufficient:
 
 ```bash
 # Normal turn after resolving the canonical workspace:
@@ -389,6 +410,8 @@ python scripts/prepare_lesson_runtime.py show \
   --course-dir .ai-course-tutor/courses/example-course-2026-s1 \
   --point-id week-03-p02
 ```
+
+After validating correct answers, add `--next-turn` to a normal `update_learning_state.py --state-json <file>` invocation with automatic advance enabled. It does not mark the next point as taught.
 
 Before a direct/manual course-owned write that has no guarded writer:
 

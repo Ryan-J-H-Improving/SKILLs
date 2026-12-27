@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
+from copy import deepcopy
 import json
 import re
 from datetime import datetime
@@ -137,12 +139,27 @@ def get_point_binding(path: Path, point_id: str) -> dict[str, object] | None:
     """Return the validated identifiers that bind a contract to one blueprint point."""
     if not path.is_file():
         return None
-    text = path.read_text(encoding="utf-8", errors="replace")
-    global_fields = parse_fields(text.split("## Knowledge-Point Plan", 1)[0])
-    records = list(point_field_records(text))
+    return point_binding(path.read_bytes(), point_id)
+
+
+def point_binding(raw: bytes, point_id: str) -> dict[str, object] | None:
+    binding = _bindings(raw).get(point_id)
+    return deepcopy(binding) if binding else None
+
+
+# Content keys, not paths or mtimes: even equal-size replacements invalidate.
+@lru_cache(maxsize=32)
+def _parsed(raw: bytes):
+    text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+    return text, parse_fields(text.split("## Knowledge-Point Plan", 1)[0]), point_field_records(text)
+
+
+@lru_cache(maxsize=32)
+def _bindings(raw: bytes):
+    _, global_fields, records = _parsed(raw)
+    result = {}
     for ordinal, (_, _, _, fields) in enumerate(records, 1):
-        if fields.get("Point ID") != point_id:
-            continue
+        point_id = fields.get("Point ID")
         eligible_mapping = parse_relation_mapping(
             fields.get("Eligible relationships", "")
         )
@@ -158,7 +175,7 @@ def get_point_binding(path: Path, point_id: str) -> dict[str, object] | None:
                 fields.get("Exercise coverage", "")
             )
         }
-        return {
+        result[point_id] = {
             "progress": f"{ordinal}/{len(records)}",
             "pacing_policy": global_fields.get("Pacing policy", ""),
             "source_fingerprint": global_fields.get("Source fingerprint", ""),
@@ -167,7 +184,7 @@ def get_point_binding(path: Path, point_id: str) -> dict[str, object] | None:
             "demonstration_mapping": demonstration_mapping,
             "action_mapping": action_mapping,
         }
-    return None
+    return result
 
 
 def validate_blueprint(
@@ -176,13 +193,34 @@ def validate_blueprint(
     require_ready: bool = True,
     require_lesson_scope: bool = True,
 ) -> list[str]:
-    errors: list[str] = []
     if not path.is_file():
         return [f"blueprint not found: {path}"]
 
-    text = path.read_text(encoding="utf-8", errors="replace")
-    global_text = text.split("## Knowledge-Point Plan", 1)[0]
-    global_fields = parse_fields(global_text)
+    return validate_bytes(path.read_bytes(), progress, require_ready, require_lesson_scope)
+
+
+def validate_bytes(raw: bytes, progress: str = "", require_ready: bool = True,
+                   require_lesson_scope: bool = True) -> list[str]:
+    errors = list(_validate_content(raw, require_ready, require_lesson_scope))
+    total = len(_parsed(raw)[2])
+    if progress:
+        progress_match = re.fullmatch(r"(\d+)/(\d+)", progress.strip())
+        if not progress_match:
+            errors.append("Progress must use current/total format")
+        elif total and int(progress_match.group(2)) != total:
+            errors.append(
+                f"Progress denominator {progress_match.group(2)} does not match blueprint total {total}"
+            )
+        elif total and not 1 <= int(progress_match.group(1)) <= total:
+            errors.append("Progress numerator outside the active lesson")
+
+    return errors
+
+
+@lru_cache(maxsize=32)
+def _validate_content(raw: bytes, require_ready: bool, require_lesson_scope: bool) -> tuple[str, ...]:
+    text, global_fields, records = _parsed(raw)
+    errors: list[str] = []
 
     if global_fields.get("Blueprint version") != BLUEPRINT_VERSION:
         errors.append(f"Blueprint version must be {BLUEPRINT_VERSION}")
@@ -205,7 +243,6 @@ def validate_blueprint(
         total = 0
         errors.append("Total knowledge points must be a positive integer")
 
-    records = point_field_records(text)
     errors.extend(workload_errors(global_fields, records, promotion=not require_ready))
     if total and len(records) != total:
         errors.append(f"Expected {total} point sections, found {len(records)}")
@@ -375,19 +412,7 @@ def validate_blueprint(
         for field in ["Source fidelity", "Dependency and order", "Novice and assessment"]:
             if validation_fields.get(field, "").lower() != "pass":
                 errors.append(f"Validation '{field}' must be pass")
-
-    if progress:
-        progress_match = re.fullmatch(r"(\d+)/(\d+)", progress.strip())
-        if not progress_match:
-            errors.append("Progress must use current/total format")
-        elif total and int(progress_match.group(2)) != total:
-            errors.append(
-                f"Progress denominator {progress_match.group(2)} does not match blueprint total {total}"
-            )
-        elif total and not 1 <= int(progress_match.group(1)) <= total:
-            errors.append("Progress numerator outside the active lesson")
-
-    return errors
+    return tuple(errors)
 
 
 def _suggestion(error: str) -> str:

@@ -399,6 +399,76 @@ class ExtractPdfFiguresTests(unittest.TestCase):
 
 
 class WorkspaceBlueprintAndMemoryTests(unittest.TestCase):
+    def test_exercise_labels_follow_reply_not_notes_and_freeze(self):
+        from build_exercise_contract import build_contract
+        with tempfile.TemporaryDirectory() as tmp:
+            course = Path(tmp) / "test"
+            write_blueprint(course)
+            yml = course / "course.yml"
+            original = yml.read_text("utf-8")
+            for locale, label in [("zh-CN", "练习编号"), ("zh-TW", "練習編號"),
+                                  ("ja-JP", "問題セット"), ("ko", "연습 세트"),
+                                  ("es", "Serie de ejercicios"), ("en", "Exercise set")]:
+                yml.write_text(original.replace('value: ""', f'value: "{locale}"', 1), encoding="utf-8")
+                data, _ = build_contract(course, valid_exercise_spec())
+                data["status"] = "ready"
+                yml.write_text(original, encoding="utf-8")
+                self.assertIn(label + ": point-1-fast", render_contract(data))
+
+    def test_exponents_and_identifiers_survive_choice_rendering(self):
+        data = valid_contract()
+        action = data["actions"][0]
+        action.update(response_type="single_choice", prompt="Evaluate `x ** 2`.",
+                      options=[{"id": key, "text": val} for key, val in
+                               zip("ABC", ["`x ** 2`", "`__init__`", "other"])], answer_key="A")
+        rendered = render_contract(data)
+        self.assertEqual(rendered.count("`x ** 2`"), 2)
+        self.assertIn("`__init__`", rendered)
+        self.assertIn("Exercise set:", rendered)
+
+    def test_history_cannot_supply_managed_evidence(self):
+        from audit_course_workspace import audit_course
+        with tempfile.TemporaryDirectory() as tmp:
+            course = self.make_ready_course(Path(tmp) / ".ai-course-tutor", "history-course")
+            state = course / "memory/learning-state.md"
+            old = state.read_text("utf-8")
+            digest = file_sha256(active_blueprint_path(course))
+            state.write_text(old.replace(digest, "stale") + f"\n- Blueprint SHA256: {digest}\n", encoding="utf-8")
+            self.assertIn("state_blueprint_hash_stale", [i["code"] for i in audit_course(course)["issues"]])
+            state.write_text(old + old, encoding="utf-8")
+            self.assertNotEqual(audit_course(course)["status"], "ready")
+
+    def test_cache_identity_and_mutation_isolation(self):
+        from validate_teaching_blueprint import get_point_binding
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_blueprint(Path(tmp))
+            self.assertEqual(validate_blueprint(path), [])
+            key = "week-02-point-01"
+            get_point_binding(path, key)["action_mapping"].clear()
+            self.assertTrue(get_point_binding(path, key)["action_mapping"])
+            raw = path.read_bytes()
+            path.write_bytes(raw.replace(b"status: ready", b"status: draft"))
+            self.assertEqual(path.stat().st_size, len(raw))
+            self.assertTrue(validate_blueprint(path))
+            self.assertEqual(validate_blueprint(path, require_ready=False), [])
+            self.assertTrue(validate_blueprint(path))
+            path.write_bytes(raw)
+            self.assertFalse(validate_blueprint(path))
+
+    def test_open_turn_and_log_only_update(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            course = self.make_ready_course(Path(tmp) / ".ai-course-tutor", "start-course")
+            state = course / "memory/learning-state.md"
+            before = state.read_bytes()
+            opened = self.run_script("resolve_course_workspace.py", "--course-dir", str(course), "--turn")
+            self.assertEqual(json.loads(opened.stdout)["turn"]["progress"], "1/1")
+            self.run_script("update_learning_state.py", "--course-dir", str(course), "--topic", "observation")
+            self.assertEqual(state.read_bytes(), before)
+            rejected = self.run_script("update_learning_state.py", "--course-dir", str(course),
+                                       "--topic", "observation", "--next-turn", check=False)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertEqual(state.read_bytes(), before)
+
     def test_digest_is_separate_idempotent_and_protects_edits(self):
         from publish_revision import publish
         with tempfile.TemporaryDirectory() as tmp:
@@ -918,7 +988,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "3.12.0")
+        self.assertEqual(fields["created_with_skill_version"], "4.1.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"
@@ -2038,12 +2108,14 @@ status:
                 str(contract),
                 "--mastery-evidence",
                 "All three planned relationships were correctly applied",
+                "--next-turn",
                 check=False,
             )
             self.assertEqual(
                 advanced.returncode, 0, advanced.stdout + advanced.stderr
             )
             state = (course_dir / "memory" / "learning-state.md").read_text("utf-8")
+            self.assertTrue(json.loads(advanced.stdout)["turn"]["lesson_boundary"])
             self.assertIn("Point status: practiced", state)
             self.assertIn("Automatic advance: yes", state)
             self.assertIn(f"Blueprint SHA256: {file_sha256(blueprint)}", state)
@@ -2666,8 +2738,9 @@ status:
             course_dir = Path(temp_dir) / "courses" / "quant-methods-2026-s2"
             write_blueprint(course_dir)
             contract = write_contract(course_dir)
-            self.run_script(
+            advanced = self.run_script(
                 "update_learning_state.py",
+                "--next-turn",
                 "--course-dir",
                 str(course_dir),
                 "--topic",
@@ -2701,6 +2774,7 @@ status:
                 "--mastery-evidence",
                 "Explained displacement, bandwidth scaling, and normalization",
             )
+            self.assertEqual(json.loads(advanced.stdout)["turn"]["progress"], "3/8")
             state = (course_dir / "memory" / "learning-state.md").read_text("utf-8")
             self.assertIn("Automatic advance: yes", state)
             self.assertIn("Point status: practiced", state)

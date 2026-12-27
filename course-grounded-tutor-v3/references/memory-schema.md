@@ -21,7 +21,7 @@ The manifest registers all lesson blueprints and identifies the active lesson. T
 
 `course.yml` stores the unique top-level `workspace_schema_version`, `workspace_migration_status`, and `workspace_role`. Do not infer these values from indented generic keys such as `version` or `status`. Current schema version is `2`; blueprint format version remains `3.1`. Schema 2 adds the lesson blueprint manifest, active lesson ID, and lesson-local progress contract. Formal teaching requires migration status `complete` or `not_required` and workspace role `canonical`.
 
-Use `reference_mirror` only for discovery or recovery. Prefer `mirror_mode: pointer_only`, containing only `course.yml` and optional `MIRROR.md`. A retained legacy snapshot must record sync time and canonical blueprint/state hashes; any local hash change or course-owned file modified after sync makes it invalid. Mirrors never own notes, contracts, figures, assignments, plans, or progress. Resolve the canonical path again before every durable write.
+Use `reference_mirror` only for discovery or recovery. Prefer `mirror_mode: pointer_only`, containing only `course.yml` and optional `MIRROR.md`. A retained legacy snapshot must record sync time and canonical blueprint/state hashes; any local hash change or course-owned file modified after sync makes it invalid. Mirrors never own notes, contracts, figures, assignments, plans, or progress. Use the returned canonical path with guarded writers. Re-resolve on identity changes and use --write-check before manual changes.
 
 ## Point States
 

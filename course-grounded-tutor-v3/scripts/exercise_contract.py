@@ -57,6 +57,29 @@ ALLOWED_OPERATIONS = {
 }
 
 
+# Only fixed UI strings are translated. Never translate a learner's code or course notation.
+EXERCISE_LABELS = {
+    "en": ("Exercise set", "Atomic answer actions"),
+    "zh": ("练习编号", "作答项数"),
+    "zh-hant": ("練習編號", "作答項數"),
+    "ja": ("問題セット", "解答項目数"),
+    "ko": ("연습 세트", "답변 항목 수"),
+    "es": ("Serie de ejercicios", "Respuestas requeridas"),
+}
+
+
+def display_locale(value: str) -> str:
+    code = value.strip().casefold().replace("_", "-")
+    if code.startswith(("zh-hant", "zh-tw", "zh-hk", "zh-mo")) or code in {"繁體中文", "traditional chinese"}:
+        return "zh-hant"
+    primary = code.partition("-")[0]
+    if primary in EXERCISE_LABELS:
+        return primary
+    return {"中文": "zh", "简体中文": "zh", "chinese": "zh", "simplified chinese": "zh",
+            "日本語": "ja", "japanese": "ja", "한국어": "ko", "korean": "ko",
+            "español": "es", "spanish": "es"}.get(code, "en")
+
+
 def load_contract(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -114,7 +137,8 @@ def _choice_errors(action: dict[str, Any], prefix: str) -> list[str]:
             errors.append(f"{prefix} option {label} must be nonempty single-line text")
             continue
         text = str(value)
-        if any(mark in text for mark in ("**", "__")) or re.search(r"</?[A-Za-z][^>]*>", text):
+        visible = re.sub(r"`[^`]+`", "", text)
+        if any(mark in visible for mark in ("**", "__")) or re.search(r"</?[A-Za-z][^>]*>", text):
             errors.append(f"{prefix} option {label} may not contain emphasis or HTML cues")
         normalized = _canonical(text)
         if normalized in texts:
@@ -311,21 +335,28 @@ def validate_blueprint_binding(
     data: dict[str, Any], blueprint_path: Path, progress: str = ""
 ) -> list[str]:
     """Verify that an internally valid contract is authorized by the blueprint."""
-    from validate_teaching_blueprint import get_point_binding, validate_blueprint
+    if not blueprint_path.is_file():
+        return [f"blueprint: blueprint not found: {blueprint_path}"]
+    return validate_binding_bytes(data, blueprint_path.read_bytes(), progress)
 
-    blueprint_errors = validate_blueprint(blueprint_path, progress)
+
+def validate_binding_bytes(data: dict[str, Any], raw: bytes, progress: str = "") -> list[str]:
+    """Bind content, position and digest to the same immutable read."""
+    from validate_teaching_blueprint import point_binding, validate_bytes
+
+    blueprint_errors = validate_bytes(raw, progress)
     if blueprint_errors:
         return [f"blueprint: {error}" for error in blueprint_errors]
 
     point_id = str(data.get("point_id", "")).strip()
-    binding = get_point_binding(blueprint_path, point_id)
+    binding = point_binding(raw, point_id)
     if binding is None:
         return [f"blueprint has no point with Point ID {point_id!r}"]
 
     errors: list[str] = []
     declared_blueprint_hash = str(data.get("blueprint_sha256", "")).strip()
     if declared_blueprint_hash:
-        actual_blueprint_hash = hashlib.sha256(blueprint_path.read_bytes()).hexdigest()
+        actual_blueprint_hash = hashlib.sha256(raw).hexdigest()
         if declared_blueprint_hash != actual_blueprint_hash:
             errors.append(
                 "blueprint SHA256 differs from the contract's promoted blueprint"
@@ -394,6 +425,14 @@ def validate_blueprint_binding(
     return errors
 
 
+def print_exercise(data: dict[str, Any]) -> None:
+    """Use UTF-8 for redirected output even on hosts with a legacy code page."""
+    import sys
+    if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(render_contract(data), end="")
+
+
 def render_contract(data: dict[str, Any]) -> str:
     errors = validate_contract(data)
     if errors:
@@ -401,12 +440,13 @@ def render_contract(data: dict[str, Any]) -> str:
 
     display = data["display"]
     actions = data["actions"]
-    lines = [str(display["title"]).strip(), "", f"Exercise set: {data['exercise_set_id']}", ""]
+    set_label, count_label = EXERCISE_LABELS[display_locale(str(display.get("locale", "en")))]
+    lines = [str(display["title"]).strip(), "", f"{set_label}: {data['exercise_set_id']}", ""]
     scenario = str(data.get("scenario", "")).strip()
     if scenario:
         has_choices = any(action.get("response_type") == "single_choice" for action in actions)
         lines.extend([_bold(scenario) if has_choices else scenario, ""])
-    lines.append(f"Atomic answer actions: {len(actions)}")
+    lines.append(f"{count_label}: {len(actions)}")
     lines.append("")
     for index, action in enumerate(actions, start=1):
         stimulus = str(action.get("stimulus", "")).strip()
@@ -429,4 +469,6 @@ def render_contract(data: dict[str, Any]) -> str:
 
 def _bold(text: str) -> str:
     # The whole factual premise stays visible, including qualifiers and negations.
-    return "\n\n".join(f"**{part.replace('**', '').strip()}**" for part in text.split("\n\n") if part.strip())
+    parts = (p.strip() for p in text.split("\n\n"))
+    return "\n\n".join(p if p.startswith("**") and p.endswith("**") else f"**{p}**"
+                        for p in parts if p)

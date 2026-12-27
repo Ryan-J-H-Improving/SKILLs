@@ -66,3 +66,7 @@ contracts:
     locked: true
     change_rule: explicit_user_request_only
 ```
+
+## Exercise display
+
+The documentation picker changes reading language only. Keep the reply and note locks independent. For new exercises, write title, scenario, questions, options, and response instructions in the locked reply language unless a specific exam language was requested. Do not copy the example answer letters or assume three questions. Use inline code spans for operators and identifiers. The builder freezes the reply locale in display.locale; old contracts without it keep English labels. Fixed labels support en, zh, zh-Hant, ja, ko and es. Other languages use English labels only. No live translation or network access is needed.

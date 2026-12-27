@@ -10,8 +10,9 @@
   "validated_at": "",
   "blueprint_sha256": "",
   "display": {
-    "title": "Knowledge-point exercise",
-    "answer_instruction": "Choose one option per question. Reply as 1A, 2B, 3C."
+    "locale": "<locked reply language tag>",
+    "title": "<short title in the locked reply language>",
+    "answer_instruction": "<response instruction in the locked reply language matching the actual action count>"
   },
   "scenario": "<facts and context only; do not hide an answer request here>",
   "actions": [
