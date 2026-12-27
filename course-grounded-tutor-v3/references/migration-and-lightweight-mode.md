@@ -2,7 +2,7 @@
 
 ## Workspace States
 
-Run `scripts/resolve_course_workspace.py --course-dir <discovered-course> --require-ready` and `scripts/audit_course_workspace.py` before formal teaching, then resolve again before every durable write.
+Use `scripts/resolve_course_workspace.py --course-dir <discovered-course> --turn` for a ready course. It includes the full audit. For diagnosis or migration use `scripts/audit_course_workspace.py` instead. Use guarded writers or a canonical write check before manual changes.
 
 - `ready`: the workspace schema, promoted blueprint, current-state hash, and required directories agree. Formal teaching may proceed.
 - `reference_mirror`: the directory is a read-only discovery/recovery copy. Follow `canonical_course_dir` and audit it; only the canonical workspace can teach or record evidence.

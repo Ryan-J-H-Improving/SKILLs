@@ -311,21 +311,28 @@ def validate_blueprint_binding(
     data: dict[str, Any], blueprint_path: Path, progress: str = ""
 ) -> list[str]:
     """Verify that an internally valid contract is authorized by the blueprint."""
-    from validate_teaching_blueprint import get_point_binding, validate_blueprint
+    if not blueprint_path.is_file():
+        return [f"blueprint: blueprint not found: {blueprint_path}"]
+    return validate_binding_bytes(data, blueprint_path.read_bytes(), progress)
 
-    blueprint_errors = validate_blueprint(blueprint_path, progress)
+
+def validate_binding_bytes(data: dict[str, Any], raw: bytes, progress: str = "") -> list[str]:
+    """Bind content, position and digest to the same immutable read."""
+    from validate_teaching_blueprint import point_binding, validate_bytes
+
+    blueprint_errors = validate_bytes(raw, progress)
     if blueprint_errors:
         return [f"blueprint: {error}" for error in blueprint_errors]
 
     point_id = str(data.get("point_id", "")).strip()
-    binding = get_point_binding(blueprint_path, point_id)
+    binding = point_binding(raw, point_id)
     if binding is None:
         return [f"blueprint has no point with Point ID {point_id!r}"]
 
     errors: list[str] = []
     declared_blueprint_hash = str(data.get("blueprint_sha256", "")).strip()
     if declared_blueprint_hash:
-        actual_blueprint_hash = hashlib.sha256(blueprint_path.read_bytes()).hexdigest()
+        actual_blueprint_hash = hashlib.sha256(raw).hexdigest()
         if declared_blueprint_hash != actual_blueprint_hash:
             errors.append(
                 "blueprint SHA256 differs from the contract's promoted blueprint"

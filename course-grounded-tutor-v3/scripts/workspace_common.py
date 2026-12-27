@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+from functools import lru_cache
 import os
 import re
 import tempfile
@@ -11,7 +12,7 @@ from pathlib import Path
 
 
 WORKSPACE_SCHEMA_VERSION = 2
-SKILL_VERSION = "3.12.0"
+SKILL_VERSION = "4.0.0"
 BLUEPRINT_VERSION = "3.1"
 BLUEPRINT_MANIFEST_VERSION = 1
 WORKSPACE_ROLE_CANONICAL = "canonical"
@@ -23,6 +24,17 @@ WORKSPACE_ROLES = {
     WORKSPACE_ROLE_REFERENCE_MIRROR,
 }
 COURSE_FIELD_RE = re.compile(r"^(\s*)([A-Za-z0-9_]+):\s*(.*)$")
+
+
+STATE_START = "<!-- course-grounded-tutor:current-state:start -->"
+STATE_END = "<!-- course-grounded-tutor:current-state:end -->"
+
+
+def state_snapshot(text: str) -> str:
+    """History outside the sole current-state block is never current evidence."""
+    if text.count(STATE_START) != 1 or text.count(STATE_END) != 1 or text.index(STATE_START) > text.index(STATE_END):
+        raise ValueError("Need one managed state; resolve workspace first")
+    return text.partition(STATE_START)[2].partition(STATE_END)[0]
 
 
 def workspace_role(course_dir: Path) -> str:
@@ -128,9 +140,14 @@ def atomic_write_text(
 
 def yaml_scalar_paths(path: Path) -> dict[str, str]:
     """Read scalar YAML paths needed by the workspace without a YAML dependency."""
+    return _scalar_fields(path.read_bytes()).copy()
+
+
+@lru_cache(maxsize=16)
+def _scalar_fields(raw: bytes) -> dict[str, str]:
     fields: dict[str, str] = {}
     stack: list[tuple[int, str]] = []
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in raw.decode("utf-8-sig", errors="replace").splitlines():
         match = COURSE_FIELD_RE.match(line)
         if not match:
             continue

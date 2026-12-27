@@ -123,7 +123,7 @@ Before displaying a question:
    ```
 
 5. Do not add another question, subpart, explanation request, or scoring condition around the rendered output.
-6. Keep the rendered exercise-set ID visible. Bind learner answers by the delivery and clarification rules in `SKILL.md`; promotion alone is not display evidence. Pass the same promoted contract path to `update_learning_state.py`. The updater blocks pending, scored, or advancing exercise states when the contract is missing, invalid, stale against the blueprint hash, or inconsistent with the point, source fingerprint, or exercise-set ID.
+6. Keep the rendered exercise-set ID visible. Bind learner answers by the delivery and clarification rules in `runtime-teaching-loop.md`; promotion alone is not display evidence. Pass the same promoted contract path to `update_learning_state.py`. The updater blocks pending, scored, or advancing exercise states when the contract is missing, invalid, stale against the blueprint hash, or inconsistent with the point, source fingerprint, or exercise-set ID.
 
 ## Failure Handling
 
