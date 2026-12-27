@@ -1,21 +1,20 @@
 # SKILLs
-A platform-aware AI tutoring skill for students who want teaching grounded in their actual course materials instead of generic explanations.
 
-Personal Codex skills distilled from real study, work, and life experience.
+**English** · [简体中文](./course-grounded-tutor-v3/README.zh-CN.md) · [日本語](./course-grounded-tutor-v3/README.ja.md) · [한국어](./course-grounded-tutor-v3/README.ko.md) · [Español](./course-grounded-tutor-v3/README.es.md)
 
-This repository collects Codex skills I created from practical problems I have personally encountered. Each skill is meant to capture a reusable workflow, not just a one-time prompt.
+**[Course Grounded Tutor](./course-grounded-tutor-v3)** builds short lessons from your slides and transcripts, then tests only the reasoning you have seen. Change the guide language above without changing your teaching or note language.
 
 ## Skills
 
 | Skill | Description |
 | --- | --- |
-| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | **Recommended: V4.0.0.** Automatic weekly consolidation into one exam digest, learner-highlighted notes with necessary context, validated images and clear error emphasis, plus grouped practice, validated runtimes and canonical workspace enforcement. |
+| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | **Recommended: V4.1.0.** Automatic weekly consolidation into one exam digest, learner-highlighted notes with necessary context, validated images and clear error emphasis, plus grouped practice, validated runtimes and canonical workspace enforcement. |
 | [course-grounded-tutor-v2](./course-grounded-tutor-v2) | Previous V2 workflow, retained for version history and comparison. |
 | [course-grounded-tutor](./course-grounded-tutor) | Original V1 workflow, retained as the first stable release. |
 
 ## Current Release
 
-`course-grounded-tutor-v3` is the maintained installation path (kept stable for upgrades). V4.0.0 organizes user-highlighted or explicitly requested material into personalized notes and maintains a separate cumulative exam digest at week close. It retains grouped practice and workload checks, validated local runtimes, and optional ChatGPT delegation limited to expensive preparation or review.
+`course-grounded-tutor-v3` is the maintained installation path (kept stable for upgrades). V4.1.0 organizes user-highlighted or explicitly requested material into personalized notes and maintains a separate cumulative exam digest at week close. It retains grouped practice and workload checks, validated local runtimes, and optional ChatGPT delegation limited to expensive preparation or review.
 
 ## Purpose
 
@@ -48,7 +47,7 @@ skill-name/
 
 Clone or download this repository, then copy the versioned skill folder you want to use into your agent's skill directory.
 
-For example, to install the recommended V3 release in Codex:
+For example, to install the current release (the folder name is stable) in Codex:
 
 ```text
 ~/.codex/skills/course-grounded-tutor-v3

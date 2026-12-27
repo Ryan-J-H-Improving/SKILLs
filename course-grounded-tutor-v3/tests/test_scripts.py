@@ -399,6 +399,33 @@ class ExtractPdfFiguresTests(unittest.TestCase):
 
 
 class WorkspaceBlueprintAndMemoryTests(unittest.TestCase):
+    def test_exercise_labels_follow_reply_not_notes_and_freeze(self):
+        from build_exercise_contract import build_contract
+        with tempfile.TemporaryDirectory() as tmp:
+            course = Path(tmp) / "test"
+            write_blueprint(course)
+            yml = course / "course.yml"
+            original = yml.read_text("utf-8")
+            for locale, label in [("zh-CN", "练习编号"), ("zh-TW", "練習編號"),
+                                  ("ja-JP", "問題セット"), ("ko", "연습 세트"),
+                                  ("es", "Serie de ejercicios"), ("en", "Exercise set")]:
+                yml.write_text(original.replace('value: ""', f'value: "{locale}"', 1), encoding="utf-8")
+                data, _ = build_contract(course, valid_exercise_spec())
+                data["status"] = "ready"
+                yml.write_text(original, encoding="utf-8")
+                self.assertIn(label + ": point-1-fast", render_contract(data))
+
+    def test_exponents_and_identifiers_survive_choice_rendering(self):
+        data = valid_contract()
+        action = data["actions"][0]
+        action.update(response_type="single_choice", prompt="Evaluate `x ** 2`.",
+                      options=[{"id": key, "text": val} for key, val in
+                               zip("ABC", ["`x ** 2`", "`__init__`", "other"])], answer_key="A")
+        rendered = render_contract(data)
+        self.assertEqual(rendered.count("`x ** 2`"), 2)
+        self.assertIn("`__init__`", rendered)
+        self.assertIn("Exercise set:", rendered)
+
     def test_history_cannot_supply_managed_evidence(self):
         from audit_course_workspace import audit_course
         with tempfile.TemporaryDirectory() as tmp:
@@ -961,7 +988,7 @@ y = x
         self.assertEqual(fields["workspace_schema_version"], "2")
         self.assertEqual(fields["workspace_migration_status"], "not_required")
         self.assertEqual(fields["workspace_role"], "canonical")
-        self.assertEqual(fields["created_with_skill_version"], "4.0.0")
+        self.assertEqual(fields["created_with_skill_version"], "4.1.0")
         self.assertEqual(fields["teaching.blueprint.version"], "3.1")
         contract_text = (SKILL_ROOT / "assets" / "exercise-contract.json.template").read_text(
             encoding="utf-8"

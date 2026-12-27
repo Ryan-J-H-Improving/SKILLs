@@ -12,8 +12,9 @@ from typing import Any
 
 from exercise_contract import (
     contract_sha256,
+    display_locale,
     load_contract,
-    render_contract,
+    print_exercise,
     validate_blueprint_binding,
     validate_contract,
 )
@@ -139,6 +140,10 @@ def build_contract(course_dir: Path, spec: dict[str, Any]) -> tuple[dict[str, An
         for field in ("response_type", "options", "answer_key"):
             if field in item:
                 built_actions[-1][field] = item[field]
+    display = spec.get("display")
+    if isinstance(display, dict):
+        language = metadata.get("contracts.reply_language.value", "")
+        display = {**display, "locale": display_locale(language)}
     data: dict[str, Any] = {
         "contract_version": 1,
         "status": "draft",
@@ -148,7 +153,7 @@ def build_contract(course_dir: Path, spec: dict[str, Any]) -> tuple[dict[str, An
         "point_id": point_id,
         "exercise_set_id": str(spec.get("exercise_set_id", "")).strip(),
         "source_fingerprint": str(binding["source_fingerprint"]),
-        "display": spec.get("display"),
+        "display": display,
         "scenario": spec.get("scenario", ""),
         "actions": built_actions,
         "audits": spec.get("audits"),
@@ -233,7 +238,7 @@ def main() -> int:
         if args.render:
             print(f"Exercise contract promoted: {output}", file=sys.stderr)
             print(f"SHA256: {digest}", file=sys.stderr)
-            print(render_contract(data), end="")
+            print_exercise(data)
         else:
             state = "promoted" if args.promote else "drafted"
             print(f"Exercise contract {state}: {output}")

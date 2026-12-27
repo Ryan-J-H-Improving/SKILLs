@@ -1,10 +1,20 @@
-# Course Grounded Tutor V4.0.0
+# Course Grounded Tutor V4.1.0
+
+**English** · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent-Skill-black)](#installation)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
 
 A course-grounded AI tutoring workflow for lecture slides, teacher transcripts, school questions, exam papers, datasets, personalized notes, and learning memory.
+
+## Start in one message
+
+Install the **whole** `course-grounded-tutor-v3` folder ([instructions](#installation)), then attach your slides and a matching transcript:
+
+> Use $course-grounded-tutor-v3. Teach in English, keep my notes in Japanese and continue in English even when I ask in Chinese.
+
+Reading a translated guide changes no course settings. New exercise labels follow the locked reply language for English, Simplified or Traditional Chinese, Japanese, Korean and Spanish. Titles and answer instructions are authored by the teaching agent. Previously issued sets keep their stored presentation. Use inline code for expressions like `x ** 2`.
 
 ## V4: Smaller teaching loop, same course files
 
