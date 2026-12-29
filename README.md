@@ -1,20 +1,21 @@
 # SKILLs
 
-**English** · [简体中文](./course-grounded-tutor-v3/README.zh-CN.md) · [日本語](./course-grounded-tutor-v3/README.ja.md) · [한국어](./course-grounded-tutor-v3/README.ko.md) · [Español](./course-grounded-tutor-v3/README.es.md)
+**English** · [简体中文](./course-grounded-tutor-v4/README.zh-CN.md) · [日本語](./course-grounded-tutor-v4/README.ja.md) · [한국어](./course-grounded-tutor-v4/README.ko.md) · [Español](./course-grounded-tutor-v4/README.es.md)
 
-**[Course Grounded Tutor](./course-grounded-tutor-v3)** builds short lessons from your slides and transcripts, then tests only the reasoning you have seen. Change the guide language above without changing your teaching or note language.
+**[Course Grounded Tutor](./course-grounded-tutor-v4)** builds short lessons from your slides and transcripts, then tests only the reasoning you have seen. Change the guide language above without changing your teaching or note language.
 
 ## Skills
 
 | Skill | Description |
 | --- | --- |
-| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | **Recommended: V4.1.0.** Automatic weekly consolidation into one exam digest, learner-highlighted notes with necessary context, validated images and clear error emphasis, plus grouped practice, validated runtimes and canonical workspace enforcement. |
+| [course-grounded-tutor-v4](./course-grounded-tutor-v4) | **Recommended: V4.1.0.** Automatic weekly consolidation into one exam digest, learner-highlighted notes with necessary context, validated images and clear error emphasis, plus grouped practice, validated runtimes and canonical workspace enforcement. |
+| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | V3.12.0, the final V3 release. |
 | [course-grounded-tutor-v2](./course-grounded-tutor-v2) | Previous V2 workflow, retained for version history and comparison. |
 | [course-grounded-tutor](./course-grounded-tutor) | Original V1 workflow, retained as the first stable release. |
 
 ## Current Release
 
-`course-grounded-tutor-v3` is the maintained installation path (kept stable for upgrades). V4.1.0 organizes user-highlighted or explicitly requested material into personalized notes and maintains a separate cumulative exam digest at week close. It retains grouped practice and workload checks, validated local runtimes, and optional ChatGPT delegation limited to expensive preparation or review.
+`course-grounded-tutor-v4` is the maintained installation path. If you installed V4 under the former `course-grounded-tutor-v3` name, install the V4 folder separately and disable the old entry. Keep your project’s `.ai-course-tutor` directory intact. V4.1.0 organizes user-highlighted or explicitly requested material into personalized notes and maintains a separate cumulative exam digest at week close. It retains grouped practice and workload checks, validated local runtimes, and optional ChatGPT delegation limited to expensive preparation or review.
 
 ## Purpose
 
@@ -47,22 +48,22 @@ skill-name/
 
 Clone or download this repository, then copy the versioned skill folder you want to use into your agent's skill directory.
 
-For example, to install the current release (the folder name is stable) in Codex:
+For example, to install the current release in Codex:
 
 ```text
-~/.codex/skills/course-grounded-tutor-v3
+~/.codex/skills/course-grounded-tutor-v4
 ```
 
 On Windows, this is usually:
 
 ```text
-%USERPROFILE%\.codex\skills\course-grounded-tutor-v3
+%USERPROFILE%\.codex\skills\course-grounded-tutor-v4
 ```
 
 Then start a new Codex chat and invoke it with:
 
 ```text
-Use $course-grounded-tutor-v3 to teach from these lecture slides and transcript.
+Use $course-grounded-tutor-v4 to teach from these lecture slides and transcript.
 ```
 
 Other agents can use the same `SKILL.md` and supporting files when they support Agent Skills-style instructions and local Python execution. `agents/openai.yaml` is an optional Codex adapter.

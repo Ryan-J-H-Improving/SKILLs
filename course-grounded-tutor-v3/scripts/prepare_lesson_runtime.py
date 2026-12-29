@@ -9,8 +9,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from lesson_blueprints import validate_manifest
-from resolve_course_workspace import fast_write_check
+from lesson_blueprints import validate_manifest, validate_active_lesson
 from validate_teaching_blueprint import (
     POINT_RE,
     parse_fields,
@@ -19,7 +18,6 @@ from validate_teaching_blueprint import (
 )
 from workspace_common import (
     SKILL_VERSION,
-    state_snapshot,
     active_blueprint_path,
     atomic_write_text,
     file_sha256,
@@ -131,21 +129,22 @@ def load_runtime(course_dir: Path) -> tuple[Path, dict[str, object]]:
     return path, data
 
 
-def turn_packet(course_dir: Path, requested: str = "", *, advance: bool = False) -> dict:
+def turn_packet(course_dir: Path, requested: str = "") -> dict:
     """Read only. Take the authoritative slice directly, never trust a cached copy."""
     error = reference_mirror_write_error(course_dir)
     if error:
         raise ValueError(error)
     blueprint = active_blueprint_path(course_dir)
-    errors = fast_write_check(course_dir)
+    errors = validate_active_lesson(course_dir) or validate_blueprint(blueprint)
     if errors:
         raise ValueError("; ".join(errors))
-    metadata = yaml_scalar_paths(course_dir / "course.yml")
     body = blueprint.read_text(encoding="utf-8")
     records = list(point_field_records(body))
     state = (course_dir / "memory/learning-state.md").read_text(encoding="utf-8")
-    snapshot = state_snapshot(state)
-    fields = dict(re.findall(r"^- ([^:\n]+):[ \t]*(.*)$", snapshot, re.M))
+    blocks = re.findall(r"<!-- course-grounded-tutor:current-state:start -->(.*?)<!-- course-grounded-tutor:current-state:end -->", state, re.S)
+    if len(blocks) != 1:
+        raise ValueError("Need one managed state; resolve workspace first")
+    fields = dict(re.findall(r"^- ([^:\n]+):[ \t]*(.*)$", blocks[0], re.M))
     digest = file_sha256(blueprint)
     if fields.get("Blueprint SHA256") != digest:
         raise ValueError("State and lesson disagree; resolve workspace first")
@@ -157,12 +156,6 @@ def turn_packet(course_dir: Path, requested: str = "", *, advance: bool = False)
                 and fields.get("Automatic advance") != "yes")
     if current not in ids or (not prestart and fields.get("Lesson progress") != f"{ids.index(current)+1}/{len(ids)}"):
         raise ValueError("Reconcile managed position with the lesson")
-    if advance:
-        if requested or fields.get("Automatic advance") != "yes" or fields.get("Exercise status") != "passed":
-            raise ValueError("Next turn requires validated automatic advance")
-        if current == ids[-1]:
-            return {"lesson_boundary": True, "check_week_close": True, "last_point_id": current}
-        requested = ids[ids.index(current) + 1]
     point_id = requested or current
     if point_id != current and (fields.get("Automatic advance") != "yes"
             or fields.get("Exercise status") != "passed"
@@ -178,14 +171,9 @@ def turn_packet(course_dir: Path, requested: str = "", *, advance: bool = False)
                or any(pid in s for pid in prior_ids)]
     return {
         "version": SKILL_VERSION, "blueprint_sha256": digest,
-        "lesson_id": metadata.get("teaching.blueprint.active_lesson_id"),
-        "reply_language": metadata.get("contracts.reply_language.value"),
-        "note_language": metadata.get("contracts.note_language.value"),
-        "profile": metadata.get("teaching.teaching_profile"),
-        "source_fingerprint": metadata.get("teaching.blueprint.source_fingerprint"),
         "progress": f"{number}/{total}", "title": title,
         "state": {k: fields.get(k) for k in (
-            "Current mode", "Point ID", "Point status", "Exercise status", "Exercise contract",
+            "Point ID", "Point status", "Exercise status", "Exercise contract",
             "Exercise contract SHA256", "Blocking gaps", "Next action", "Learner load signal",
             "Automatic advance", "Remaining-lesson audit")},
         "weak_point_hints": related[-3:],

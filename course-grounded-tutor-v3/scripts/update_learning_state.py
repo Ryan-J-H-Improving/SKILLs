@@ -15,11 +15,11 @@ from exercise_contract import (
     validate_blueprint_binding,
     validate_contract_file,
 )
-from validate_teaching_blueprint import get_point_binding
-from resolve_course_workspace import fast_write_check
+from validate_teaching_blueprint import get_point_binding, parse_fields, validate_blueprint
+from lesson_blueprints import validate_active_lesson
 from workspace_common import (
     BLUEPRINT_VERSION,
-    STATE_START, STATE_END, state_snapshot,
+    WORKSPACE_SCHEMA_VERSION,
     active_blueprint_path,
     atomic_write_text,
     file_sha256,
@@ -29,6 +29,9 @@ from workspace_common import (
     yaml_scalar_paths,
 )
 
+
+STATE_START = "<!-- course-grounded-tutor:current-state:start -->"
+STATE_END = "<!-- course-grounded-tutor:current-state:end -->"
 
 
 def read_or_create(path: Path, heading: str) -> str:
@@ -76,20 +79,51 @@ def normalized(value: str) -> str:
 
 
 STATE_JSON_SCHEMA_VERSION = 1
-TEXT_FIELDS = """mode topic current_lesson lesson_progress point_id current_point point_status
-blueprint_path blueprint_status source_fingerprint transcript_gate transcript_evidence
-narrative_bridge formula_gate unresolved_operations coverage_gate exercise_status
-exercise_coverage exercise_set_id exercise_contract mastery_evidence last_stable_point
-learner_load_signal blocking_gaps sources taught user_performance weak_point course_notation
-follow_up difficulty issue_class misconception tested_relationships cognitive_actions
-answer_actions replacement_result""".split()
-CHOICES = {
-    "auto_advance": ("no", "yes"),
-    "remaining_lesson_audit": ("not_required", "required", "passed"),
-    "scored": ("", "yes", "no"),
+STATE_JSON_FIELDS = {
+    "course_dir",
+    "mode",
+    "topic",
+    "current_lesson",
+    "lesson_progress",
+    "point_id",
+    "current_point",
+    "point_status",
+    "blueprint_path",
+    "blueprint_status",
+    "source_fingerprint",
+    "transcript_gate",
+    "transcript_evidence",
+    "narrative_bridge",
+    "formula_gate",
+    "unresolved_operations",
+    "coverage_gate",
+    "exercise_status",
+    "exercise_coverage",
+    "exercise_set_id",
+    "exercise_contract",
+    "mastery_evidence",
+    "auto_advance",
+    "tutor_coverage_failures",
+    "remaining_lesson_audit",
+    "last_stable_point",
+    "learner_load_signal",
+    "blocking_gaps",
+    "tutor_coverage_gap",
+    "sources",
+    "taught",
+    "user_performance",
+    "weak_point",
+    "course_notation",
+    "follow_up",
+    "difficulty",
+    "scored",
+    "issue_class",
+    "misconception",
+    "tested_relationships",
+    "cognitive_actions",
+    "answer_actions",
+    "replacement_result",
 }
-STATE_JSON_FIELDS = {*TEXT_FIELDS, *CHOICES, "course_dir", "tutor_coverage_gap", "tutor_coverage_failures"}
-ADVANCED = {"practiced", "applied", "mastered", "exam_ready"}
 
 
 def state_json_schema() -> dict[str, object]:
@@ -105,8 +139,26 @@ def state_json_schema() -> dict[str, object]:
             "topic": {"type": "string", "minLength": 1},
             "tutor_coverage_gap": {"type": "boolean"},
             "tutor_coverage_failures": {"type": "integer", "minimum": 0},
-            **{field: {"enum": list(values)} for field, values in CHOICES.items()},
-            **{field: {"type": "string"} for field in TEXT_FIELDS if field != "topic"},
+            "auto_advance": {"enum": ["yes", "no"]},
+            "remaining_lesson_audit": {
+                "enum": ["not_required", "required", "passed"]
+            },
+            "scored": {"enum": ["", "yes", "no"]},
+            **{
+                field: {"type": "string"}
+                for field in sorted(
+                    STATE_JSON_FIELDS
+                    - {
+                        "course_dir",
+                        "topic",
+                        "tutor_coverage_gap",
+                        "tutor_coverage_failures",
+                        "auto_advance",
+                        "remaining_lesson_audit",
+                        "scored",
+                    }
+                )
+            },
         },
     }
 
@@ -116,7 +168,7 @@ def apply_state_json(
 ) -> argparse.Namespace:
     if not args.state_json:
         return args
-    allowed_tokens = {"--state-json", "--dry-run", "--next-turn"}
+    allowed_tokens = {"--state-json", "--dry-run"}
     raw_args = sys.argv[1:]
     for index, token in enumerate(raw_args):
         if token == str(args.state_json) and index and raw_args[index - 1] == "--state-json":
@@ -132,7 +184,7 @@ def apply_state_json(
     unknown = sorted(set(data) - STATE_JSON_FIELDS - {"schema_version"})
     if unknown:
         parser.error("unknown --state-json fields: " + ", ".join(unknown))
-    if type(data.get("schema_version")) is not int or data["schema_version"] != STATE_JSON_SCHEMA_VERSION:
+    if data.get("schema_version") != STATE_JSON_SCHEMA_VERSION:
         parser.error(
             f"state JSON schema_version must be {STATE_JSON_SCHEMA_VERSION}"
         )
@@ -158,7 +210,11 @@ def apply_state_json(
             if not isinstance(value, str):
                 parser.error(f"state JSON field {field!r} must be a string")
             setattr(args, field, value)
-    for field, choices in CHOICES.items():
+    for field, choices in {
+        "auto_advance": {"yes", "no"},
+        "remaining_lesson_audit": {"not_required", "required", "passed"},
+        "scored": {"", "yes", "no"},
+    }.items():
         if getattr(args, field) not in choices:
             parser.error(
                 f"state JSON field {field!r} must be one of: {', '.join(sorted(choices))}"
@@ -183,7 +239,7 @@ def validate_limited_clarification(
     point_status = normalized(args.point_status or args.instruction_stage)
     exercise_status = normalized(args.exercise_status or args.practice_gate)
     forbidden = []
-    if point_status in {"teaching", "taught", *ADVANCED}:
+    if point_status in {"teaching", "taught", "practiced", "applied", "mastered", "exam_ready"}:
         forbidden.append("formal point status")
     if exercise_status or args.exercise_set_id.strip() or args.exercise_contract.strip():
         forbidden.append("exercise activity")
@@ -204,7 +260,7 @@ def formal_teaching_requested(args: argparse.Namespace) -> bool:
     point_status = normalized(args.point_status or args.instruction_stage)
     exercise_status = normalized(args.exercise_status or args.practice_gate)
     return (
-        point_status in {"teaching", "taught", *ADVANCED}
+        point_status in {"teaching", "taught", "practiced", "applied", "mastered", "exam_ready"}
         or args.scored == "yes" or exercise_status == "failed"
         or bool(args.taught.strip())
         or normalized(args.blueprint_status) == "ready"
@@ -243,9 +299,24 @@ def verify_formal_blueprint(
             "formal teaching is blocked: course.yml is missing; audit and migrate the workspace"
         )
     metadata = yaml_scalar_paths(course_yml)
-    errors = fast_write_check(args.course_dir)
-    if errors:
-        parser.error("formal teaching is blocked: " + "; ".join(errors))
+    if metadata.get("workspace_schema_version") != str(WORKSPACE_SCHEMA_VERSION):
+        parser.error(
+            "formal teaching is blocked: workspace schema migration is required"
+        )
+    if metadata.get("workspace_migration_status") not in {"complete", "not_required"}:
+        parser.error(
+            "formal teaching is blocked: legacy workspace reconciliation is incomplete"
+        )
+    if metadata.get("teaching.blueprint.status") != "ready":
+        parser.error(
+            "formal teaching is blocked: course.yml does not record a promoted blueprint"
+        )
+    manifest_errors = validate_active_lesson(args.course_dir)
+    if manifest_errors:
+        parser.error(
+            "formal teaching is blocked: lesson blueprint registry is invalid: "
+            + "; ".join(manifest_errors)
+        )
 
     declared_blueprint = active_blueprint_path(args.course_dir)
     if args.blueprint_path.strip():
@@ -259,6 +330,19 @@ def verify_formal_blueprint(
             )
     else:
         blueprint_path = declared_blueprint
+    errors = validate_blueprint(blueprint_path, args.lesson_progress)
+    if errors:
+        parser.error("formal teaching requires a validated blueprint: " + "; ".join(errors))
+
+    global_fields = parse_fields(
+        blueprint_path.read_text(encoding="utf-8", errors="replace").split(
+            "## Knowledge-Point Plan", 1
+        )[0]
+    )
+    actual_fingerprint = global_fields.get("Source fingerprint", "")
+    if args.source_fingerprint.strip() and args.source_fingerprint.strip() != actual_fingerprint:
+        parser.error("source fingerprint does not match the validated blueprint")
+    args.source_fingerprint = actual_fingerprint
     if not args.point_id.strip():
         parser.error("--point-id is required for formal teaching state updates")
     if not args.lesson_progress.strip():
@@ -266,10 +350,6 @@ def verify_formal_blueprint(
     binding = get_point_binding(blueprint_path, args.point_id)
     if binding is None:
         parser.error("point ID is not present in the validated blueprint")
-    actual_fingerprint = str(binding["source_fingerprint"])
-    if args.source_fingerprint.strip() and args.source_fingerprint.strip() != actual_fingerprint:
-        parser.error("source fingerprint does not match the validated blueprint")
-    args.source_fingerprint = actual_fingerprint
     if args.lesson_progress != binding["progress"]:
         parser.error(f"point ID requires lesson progress {binding['progress']}")
 
@@ -299,7 +379,12 @@ def load_exercise_contract(
 ) -> None:
     exercise_status = normalized(args.exercise_status or args.practice_gate)
     point_status = normalized(args.point_status or args.instruction_stage)
-    advancing = normalized(args.auto_advance) == "yes" or point_status in ADVANCED
+    advancing = normalized(args.auto_advance) == "yes" or point_status in {
+        "practiced",
+        "applied",
+        "mastered",
+        "exam_ready",
+    }
     requires_contract = (
         args.scored == "yes" or exercise_status in {"pending", "in_progress", "passed", "failed"}
         or advancing
@@ -382,7 +467,12 @@ def load_exercise_contract(
 
 def validate_advance(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     effective_point_status = args.point_status or args.instruction_stage
-    advancing = normalized(args.auto_advance) == "yes" or normalized(effective_point_status) in ADVANCED
+    advancing = normalized(args.auto_advance) == "yes" or normalized(effective_point_status) in {
+        "practiced",
+        "applied",
+        "mastered",
+        "exam_ready",
+    }
     if not advancing:
         return
 
@@ -447,8 +537,7 @@ def update_current_state(path: Path, args: argparse.Namespace) -> None:
 - Next action: {args.follow_up}
 {STATE_END}"""
     pattern = re.compile(rf"(?ms){re.escape(STATE_START)}.*?{re.escape(STATE_END)}")
-    if STATE_START in text or STATE_END in text:
-        state_snapshot(text)
+    if pattern.search(text):
         text = pattern.sub(lambda _match: block, text, count=1)
     else:
         text = text.rstrip() + "\n\n" + block + "\n"
@@ -460,19 +549,68 @@ def main() -> int:
     parser.add_argument("--state-json", type=Path)
     parser.add_argument("--print-schema", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--next-turn", action="store_true", help="after authorized advancement return the next point, without recording it as taught")
     parser.add_argument("--course-dir", type=Path)
-    for field in TEXT_FIELDS:
-        parser.add_argument("--" + field.replace("_", "-"), default="")
-    for field, values in CHOICES.items():
-        parser.add_argument("--" + field.replace("_", "-"), choices=values, default=values[0])
+    parser.add_argument("--mode", default="")
+    parser.add_argument("--topic", default="")
+    parser.add_argument("--current-lesson", default="")
+    parser.add_argument("--lesson-progress", default="")
+    parser.add_argument("--point-id", default="")
+    parser.add_argument("--current-point", default="")
+    parser.add_argument("--point-status", default="")
+    parser.add_argument("--blueprint-path", default="")
+    parser.add_argument("--blueprint-status", default="")
+    parser.add_argument("--source-fingerprint", default="")
+    parser.add_argument("--transcript-gate", default="")
+    parser.add_argument("--transcript-evidence", default="")
+    parser.add_argument("--narrative-bridge", default="")
+    parser.add_argument("--formula-gate", default="")
+    parser.add_argument("--unresolved-operations", default="")
+    parser.add_argument("--coverage-gate", default="")
+    parser.add_argument("--exercise-status", default="")
+    parser.add_argument("--exercise-coverage", default="")
+    parser.add_argument("--exercise-set-id", default="")
+    parser.add_argument("--exercise-contract", default="")
+    parser.add_argument("--mastery-evidence", default="")
+    parser.add_argument("--auto-advance", choices=["yes", "no"], default="no")
     parser.add_argument("--tutor-coverage-failures", type=int, default=0)
+    parser.add_argument(
+        "--remaining-lesson-audit",
+        choices=["not_required", "required", "passed"],
+        default="not_required",
+    )
+    parser.add_argument("--last-stable-point", default="")
+    parser.add_argument("--learner-load-signal", default="")
+    parser.add_argument("--blocking-gaps", default="")
     parser.add_argument("--tutor-coverage-gap", action="store_true")
-    legacy = """learning-cluster instruction-stage practice-gate practice-checkpoint
-        required-concepts new-terms source-layers worked-example-status guided-check-evidence
-        evidence-reused remediation-rounds learning-phase question-label"""
-    for flag in legacy.split():
-        parser.add_argument("--" + flag, default="", help=argparse.SUPPRESS)
+    parser.add_argument("--sources", default="")
+    parser.add_argument("--taught", default="")
+    parser.add_argument("--user-performance", default="")
+    parser.add_argument("--weak-point", default="")
+    parser.add_argument("--course-notation", default="")
+    parser.add_argument("--follow-up", default="")
+    parser.add_argument("--difficulty", default="")
+    parser.add_argument("--scored", choices=["yes", "no"], default="")
+    parser.add_argument("--issue-class", default="")
+    parser.add_argument("--misconception", default="")
+    parser.add_argument("--tested-relationships", default="")
+    parser.add_argument("--cognitive-actions", default="")
+    parser.add_argument("--answer-actions", default="")
+    parser.add_argument("--replacement-result", default="")
+
+    # V2 compatibility: accepted for existing automation, never used to infer mastery.
+    parser.add_argument("--learning-cluster", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--instruction-stage", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--practice-gate", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--practice-checkpoint", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--required-concepts", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--new-terms", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--source-layers", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--worked-example-status", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--guided-check-evidence", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--evidence-reused", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--remediation-rounds", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--learning-phase", default="", help=argparse.SUPPRESS)
+    parser.add_argument("--question-label", default="", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     if args.print_schema:
@@ -481,11 +619,6 @@ def main() -> int:
         print(json.dumps(state_json_schema(), ensure_ascii=False, indent=2))
         return 0
     args = apply_state_json(args, parser)
-    if args.next_turn and (args.dry_run or args.auto_advance != "yes" or
-                           normalized(args.point_status or args.instruction_stage) not in ADVANCED):
-        parser.error("--next-turn requires a completed point and automatic advance, not a dry run")
-    if args.tutor_coverage_failures < 0:
-        parser.error("coverage failures cannot be negative")
     if args.course_dir is None:
         parser.error("--course-dir is required")
     if not args.topic.strip():
@@ -536,10 +669,7 @@ def main() -> int:
 
     timestamp = datetime.now().astimezone().isoformat(timespec="microseconds")
     memory_dir = args.course_dir / "memory"
-    # Standalone observations belong to the logs; they must not erase a live cursor.
-    state_path = memory_dir / "learning-state.md"
-    if args.blueprint_hash or args.tutor_coverage_gap or not state_path.exists():
-        update_current_state(state_path, args)
+    update_current_state(memory_dir / "learning-state.md", args)
 
     point_status = args.point_status or args.instruction_stage
     exercise_status = args.exercise_status or args.practice_gate
@@ -568,7 +698,6 @@ def main() -> int:
 
     if args.weak_point and not args.tutor_coverage_gap:
         weak_body = f"""- Status: fragile
-- Point ID: {args.point_id}
 - Exact evidence: {args.user_performance}
 - Failed relationship: {args.misconception}
 - Corrective explanation that worked:
@@ -613,16 +742,7 @@ def main() -> int:
             practice_body,
         )
 
-    if args.next_turn:
-        from prepare_lesson_runtime import turn_packet
-        try:
-            packet = turn_packet(args.course_dir.resolve(), advance=True)
-        except (OSError, ValueError) as exc:
-            # A failed read must never invite replay of a successful write.
-            packet = {"resume_required": str(exc)}
-        print(json.dumps({"saved": True, "turn": packet}, ensure_ascii=False))
-    else:
-        print(f"Updated memory files in {memory_dir}")
+    print(f"Updated memory files in {memory_dir}")
     return 0
 
 

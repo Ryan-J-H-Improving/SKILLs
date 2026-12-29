@@ -4,8 +4,8 @@
   "point_id": "<stable blueprint Point ID>",
   "exercise_set_id": "<new immutable exercise-set ID>",
   "display": {
-    "title": "<short title in the locked reply language>",
-    "answer_instruction": "<response instruction in the locked reply language matching the actual action count>"
+    "title": "Knowledge-point exercise",
+    "answer_instruction": "Choose one option per question. Reply as 1A, 2B, 3C."
   },
   "scenario": "<facts and context only; no answer request>",
   "actions": [

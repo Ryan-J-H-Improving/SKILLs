@@ -1,0 +1,66 @@
+# Teaching Blueprint: <Course>
+
+- Blueprint version: 3.1
+- Blueprint status: draft
+- Blueprint scope: lesson
+- Lesson ID: lesson-01
+- Source fingerprint: <hash-or-version>
+- Available scope: <one lecture, tutorial, lab, or other coherent lesson>
+- Total knowledge points: <number>
+- Last validated: <timestamp>
+- Pacing policy: grouped-v1
+- Planned exercise sets: <one per complete teaching unit; same as point total>
+- Planned answer actions: <sum of all A-to-R mappings in this lesson, normally at most 30>
+- Grouping rationale: <why these units belong together; supporting terms and slide bullets do not each create a quiz>
+- Session plan: <natural explanation breaks without extra checks; how the learner can pause and resume>
+
+## Whole-Scope Narrative
+
+<Explain this lesson's learning arc, its prior-course dependency, and why the order is coherent.>
+
+## Order Audit
+
+<Record source-order changes, restored transcript bridges, hidden prerequisites, and deferred enrichment.>
+
+## Knowledge-Point Plan
+
+### Point 1/<total>: <Stable title>
+
+- Point ID: <stable lesson-point ID, for example week-03-point-02>
+- Subtopics: <ordered small sections taught continuously before the one shared exercise>
+- Practice scope: <specific decisions tested; supporting details explained but not independently certified as practiced>
+- Previous dependency: <last concept or none for first point>
+- Why now: <connection to preceding point>
+- Course question: <problem or limitation resolved>
+- Slides/document evidence: <source ID and precise locator>
+- Transcript status: <available or not supplied>
+- Transcript evidence: <timestamp, semantic passage locator, or explicit not-supplied statement>
+- Teacher transition: <spoken connection, not only topic label>
+- Teacher sequence: <order used by lecturer>
+- Source layers: <course core; supporting; AI-added bridge; enrichment boundary>
+- New terms: <term and definition timing>
+- Formula construction: <objects; fixed/varying roles; operations; final notation; units or normalization>
+- Visual decision: <validated source figure, AI teaching aid, or none required with reason>
+- Worked example: <new complete demonstration>
+- Eligible relationships: <R1 = canonical relationship meaning; R2 = canonical relationship meaning; continue as needed>
+- Explanation mapping: <R1 = exact learner-visible explanation locator; R2 = exact learner-visible explanation locator>
+- Demonstration mapping: <R1 = exact worked-example step or memory/teaching-evidence.md anchor; R2 = exact worked-example step or memory/teaching-evidence.md anchor; learner-note capture is not required>
+- Exercise coverage: <A1 -> R1; A2 -> R1; A3 -> R2; use 1-5 mappings and count every requested explanation or calculation separately>
+- Question-rubric boundary: <each relationship has one explicit prompt and one matching criterion; no hidden inference or marking requirement>
+- Difficulty: <why meaningful and how it differs from worked example>
+- Automatic-advance evidence: <evidence required to complete this point>
+- Load risk: <likely confusion and planned control>
+
+## Three-Pass Validation
+
+- Source fidelity: pending
+- Dependency and order: pending
+- Novice and assessment: pending
+
+## Change Log
+
+### <Date>
+
+- Change:
+- Reason:
+- Affected points:

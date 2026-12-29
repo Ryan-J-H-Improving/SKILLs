@@ -2,7 +2,7 @@
 
 ## Learning Cycle
 
-Follow `runtime-teaching-loop.md` for routing and delivery. Use this cycle for one coherent knowledge point:
+Load the validated lesson runtime, pacing protocol, exercise protocol, and locked subject profile once per session as defined in `runtime-teaching-loop.md`. For later points with the same runtime identity, read only the current point slice and unresolved learner evidence. Use this cycle for one coherent knowledge point:
 
 1. Compact numeric progress, such as `3/12`.
 2. Point objective and boundary.
@@ -49,11 +49,48 @@ Before showing a multi-part or transformed formula:
 
 Never respond to confusion about an inner term by explaining only an outer factor and then advancing.
 
-## Exercise and recovery
+## Knowledge-Point Exercise
 
-Use the one mapped set in the runtime loop. Even a scaffolded first item must require a real decision, not copying. A skip changes pacing only, not mastery. For essential omissions ask only for missing evidence. Correct any tutor record error and all downstream false weaknesses before new teaching. See `assessment-rubric.md` for diagnostic categories.
+After teaching, ask one set only:
+
+- Use the adaptive action budget in learning-pacing-protocol.md; four or five only when justified by distinct examinable operations.
+- Meaningful difficulty from the first item. `Meaningful` may still be scaffolded, but it must require a decision or explanation rather than copying a sentence.
+- Cover the point's complete intended scope without introducing the next point.
+- Use a new context, values, representation, or reasoning direction rather than cloning the worked example.
+- Avoid answer wording that exposes the correct choice.
+- Do not ask the user to select original, school-style, or mixed questions in ordinary learning mode solely because a tutorial exists.
+
+## Marking And Automatic Advance
+
+When the user answers:
+
+1. Audit actual tutor coverage before judging the learner.
+2. Classify each action as correct, conceptual error, essential omission, harmless expression issue, or tutor coverage gap.
+3. Omit numeric scores in ordinary first-exposure learning unless requested.
+4. If all blocking actions are correct, give concise feedback, persist the completed point, and begin the next planned point immediately. Never ask `Do you want to continue?`.
+5. If the user requested a pause, stop after feedback and state preservation.
+6. If the user requests skipping the exercise, advance only as a pacing choice and keep mastery evidence incomplete.
+
+## Remediation
+
+- Tutor coverage gap: withdraw the item, repair plan and state, teach the missing dependency, then ask one different targeted item.
+- Conceptual error: give one concise correction and one different targeted item.
+- Essential omission: ask only for the missing evidence.
+- Repeated conceptual error: ask for the user's current mental model, correct that model, and pause advancement until resolved.
+- Harmless expression issue: correct inline and continue.
+- Tutor record error: repair canonical state and every downstream false weakness before teaching anything new.
+
+A repair explanation never counts as successful remediation by itself.
+
+## Stop Conditions
+
+Stop immediately when the user signals fatigue, anger, pause, session completion, or excessive load. Do not add questions or a continuation prompt. Record the last stable point, unresolved relation, and exact next recovery step.
 
 Repeated objections to question volume or sudden content trigger the workload audit in `learning-pacing-protocol.md`. Reduce repetition and unnecessary quiz stops while retaining the explanatory bridges. Short letter answers are expected in choice mode and are not by themselves fatigue evidence.
+
+## Publish Once
+
+Follow the Turn Delivery And Answer Binding section in `SKILL.md`. Prepare the complete explanation, worked example, and validated exercise before publishing them together once. Commentary is for brief status updates. Before marking, establish the exercise the learner actually saw; an ambiguous queued answer is not learner error. Ask for attribution once and stop repeating the clarification if identical text arrives again.
 
 ## Output Stability
 

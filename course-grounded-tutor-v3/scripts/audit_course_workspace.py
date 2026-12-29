@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
-from exercise_contract import validate_binding_bytes, validate_contract_file
+from exercise_contract import validate_blueprint_binding, validate_contract_file
 from validate_teaching_blueprint import validate_blueprint
 from lesson_blueprints import load_manifest, validate_manifest
 from workspace_common import (
@@ -24,12 +24,11 @@ from workspace_common import (
     WORKSPACE_ROLES,
     active_blueprint_path,
     file_sha256,
-    state_snapshot,
-    STATE_START,
     yaml_scalar_paths,
 )
 
 
+STATE_START = "<!-- course-grounded-tutor:current-state:start -->"
 MANAGED_STATE_FIELDS = [
     "Workspace schema version",
     "Point ID",
@@ -915,10 +914,13 @@ def audit_course(course_dir: Path) -> dict[str, object]:
         issues.append(issue("learning_state_missing", "memory/learning-state.md is missing"))
     else:
         state_text = state_path.read_text(encoding="utf-8", errors="replace")
-        try:
-            state_text = state_snapshot(state_text)
-        except ValueError as exc:
-            issues.append(issue("ambiguous_state" if STATE_START in state_text else "legacy_learning_state", str(exc)))
+        if STATE_START not in state_text:
+            issues.append(
+                issue(
+                    "legacy_learning_state",
+                    "learning-state.md has no managed current-state block",
+                )
+            )
         else:
             for field in MANAGED_STATE_FIELDS:
                 if not re.search(rf"(?m)^- {re.escape(field)}:", state_text):
@@ -959,8 +961,6 @@ def audit_course(course_dir: Path) -> dict[str, object]:
             )
         )
     else:
-        # Reuse a lesson snapshot only within this audit. Never cache a verdict by path.
-        snapshots: dict[Path, bytes] = {}
         for contract in sorted(contract_dir.glob("*.json")):
             data, errors = validate_contract_file(contract)
             if not errors:
@@ -971,13 +971,8 @@ def audit_course(course_dir: Path) -> dict[str, object]:
                         "lesson blueprint manifest has no registered blueprint for "
                         f"contract lesson_id {contract_lesson_id!r}"
                     )
-                else:
-                    try:
-                        if contract_blueprint not in snapshots:
-                            snapshots[contract_blueprint] = contract_blueprint.read_bytes()
-                        errors.extend(validate_binding_bytes(data, snapshots[contract_blueprint]))
-                    except OSError as exc:
-                        errors.append(f"cannot read registered blueprint: {exc}")
+                elif contract_blueprint.is_file():
+                    errors.extend(validate_blueprint_binding(data, contract_blueprint))
             contract_results.append(
                 {"path": str(contract), "valid": not errors, "errors": errors}
             )
