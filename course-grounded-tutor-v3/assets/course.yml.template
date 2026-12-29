@@ -6,7 +6,7 @@ mirror_last_synced_at: ""
 mirror_canonical_blueprint_sha256: ""
 mirror_canonical_learning_state_sha256: ""
 mirror_mode: ""
-created_with_skill_version: "4.1.0"
+created_with_skill_version: "3.12.0"
 last_migrated_with_skill_version: ""
 workspace_audit_command: "python scripts/audit_course_workspace.py --course-dir <course-dir>"
 
@@ -50,7 +50,7 @@ teaching:
     promotion_command: "python scripts/validate_teaching_blueprint.py --blueprint <lesson-blueprint> --promote --activate --report text"
   delivery_defaults:
     learning_cycle: "one coherent knowledge point, then one post-point exercise set"
-    exercise_set: "1-5 mapped learning actions; no padding or second quiz"
+    exercise_set: "3 answer actions by default; 4-5 only for distinct examinable operations"
     separate_readiness_quiz: false
     auto_advance_after_valid_answer: true
     ask_to_continue_after_valid_answer: false

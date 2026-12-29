@@ -6,11 +6,11 @@
 
 ## Instalación y primera clase
 
-1. Descarga el repositorio y copia la carpeta completa `course-grounded-tutor-v3` al directorio de habilidades de tu agente. El nombre se conserva por compatibilidad; la versión es V4.1.0.
+1. Descarga el repositorio y copia la carpeta completa `course-grounded-tutor-v4` al directorio de habilidades de tu agente. Desactiva la entrada anterior sin eliminar `.ai-course-tutor` del proyecto.
 2. En Codex, la ubicación habitual es `~/.codex/skills/` o `%USERPROFILE%\.codex\skills\` en Windows. Para otros agentes, usa el directorio correspondiente. Las comprobaciones automáticas requieren Python 3.10 o posterior y permisos locales de lectura y escritura. La herramienta de recorte de figuras de PDF necesita PyMuPDF.
 3. Abre un chat en el proyecto de la asignatura y adjunta el PDF y la transcripción de la clase. Por ejemplo:
 
-> Usa $course-grounded-tutor-v3. Explícame la materia en inglés y redacta los apuntes en español. Aunque pregunte en español, sigue explicando en inglés.
+> Usa $course-grounded-tutor-v4. Explícame la materia en inglés y redacta los apuntes en español. Aunque pregunte en español, sigue explicando en inglés.
 
 **Cambiar el idioma de esta guía no cambia el de las clases.** Por defecto se utiliza el idioma del primer mensaje con contenido o, si solo adjuntas archivos, el predominante en el material. Puedes elegir otro idioma para los apuntes. Se conservan los símbolos y el código del curso.
 

@@ -12,14 +12,13 @@ from typing import Any
 
 from exercise_contract import (
     contract_sha256,
-    display_locale,
     load_contract,
-    print_exercise,
+    render_contract,
     validate_blueprint_binding,
     validate_contract,
 )
-from resolve_course_workspace import fast_write_check
-from validate_teaching_blueprint import get_point_binding
+from lesson_blueprints import validate_active_lesson
+from validate_teaching_blueprint import get_point_binding, validate_blueprint
 from workspace_common import (
     active_blueprint_path,
     atomic_write_text,
@@ -77,10 +76,13 @@ def build_contract(course_dir: Path, spec: dict[str, Any]) -> tuple[dict[str, An
     mirror_error = reference_mirror_write_error(course_dir)
     if mirror_error:
         raise ValueError("exercise contract build is blocked: " + mirror_error)
-    active_errors = fast_write_check(course_dir)
+    active_errors = validate_active_lesson(course_dir)
     if active_errors:
         raise ValueError("active lesson registry is invalid: " + "; ".join(active_errors))
     blueprint = active_blueprint_path(course_dir)
+    blueprint_errors = validate_blueprint(blueprint)
+    if blueprint_errors:
+        raise ValueError("active lesson blueprint is invalid: " + "; ".join(blueprint_errors))
     point_id = str(spec.get("point_id", "")).strip()
     binding = get_point_binding(blueprint, point_id)
     if binding is None:
@@ -140,10 +142,6 @@ def build_contract(course_dir: Path, spec: dict[str, Any]) -> tuple[dict[str, An
         for field in ("response_type", "options", "answer_key"):
             if field in item:
                 built_actions[-1][field] = item[field]
-    display = spec.get("display")
-    if isinstance(display, dict):
-        language = metadata.get("contracts.reply_language.value", "")
-        display = {**display, "locale": display_locale(language)}
     data: dict[str, Any] = {
         "contract_version": 1,
         "status": "draft",
@@ -153,7 +151,7 @@ def build_contract(course_dir: Path, spec: dict[str, Any]) -> tuple[dict[str, An
         "point_id": point_id,
         "exercise_set_id": str(spec.get("exercise_set_id", "")).strip(),
         "source_fingerprint": str(binding["source_fingerprint"]),
-        "display": display,
+        "display": spec.get("display"),
         "scenario": spec.get("scenario", ""),
         "actions": built_actions,
         "audits": spec.get("audits"),
@@ -238,7 +236,7 @@ def main() -> int:
         if args.render:
             print(f"Exercise contract promoted: {output}", file=sys.stderr)
             print(f"SHA256: {digest}", file=sys.stderr)
-            print_exercise(data)
+            print(render_contract(data), end="")
         else:
             state = "promoted" if args.promote else "drafted"
             print(f"Exercise contract {state}: {output}")

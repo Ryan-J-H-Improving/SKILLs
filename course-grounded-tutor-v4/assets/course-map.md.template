@@ -1,0 +1,35 @@
+# Course Map
+
+- Authority: canonical learner-facing course map
+- Teaching profile:
+- Active lesson blueprint: `indexes/blueprints/lesson-01.md`
+- Lesson blueprint registry: `indexes/blueprints/manifest.json`
+- Blueprint source fingerprint:
+- Blueprint validation status:
+
+## Contents
+
+- <Section>
+
+## Lecture Knowledge Point Order
+
+### <Lecture or Week>
+
+- Total knowledge points:
+
+| Position | Knowledge point | Source IDs | Slides/transcript position | Blueprint status | Learning status | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1/<total> |  |  |  |  |  |  |
+
+## Concept Index
+
+### <Concept>
+
+- Lecture:
+- Lecture position:
+- Source IDs:
+- Slides/transcript position:
+- Related concepts:
+- Key formulas:
+- Notes:
+- Exam relevance:

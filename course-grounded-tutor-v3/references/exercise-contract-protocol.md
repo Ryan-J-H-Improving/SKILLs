@@ -42,7 +42,7 @@ Use these exercise kinds:
 
 ## Single-Choice Delivery
 
-Use the locked reply language for all learner text, including display title and response instructions. Fence inline code with backticks. The builder stores display.locale for stable labels; never change issued contracts to relocalize. New exercises default to `response_type: single_choice`. Each action supplies `options` as 3-5 objects with consecutive `id` values A, B, C, ... and distinct, nonempty single-line `text`, plus one private `answer_key` naming exactly one option. Prefer four options. Keep `operation` faithful to the taught cognitive task; a choice can test calculation or interpretation without requiring an extra written justification. `expected_response_shape` is one option ID. The single rubric criterion judges the selected option; never silently require a written reason.
+New exercises default to `response_type: single_choice`. Each action supplies `options` as 3-5 objects with consecutive `id` values A, B, C, ... and distinct, nonempty single-line `text`, plus one private `answer_key` naming exactly one option. Prefer four options. Keep `operation` faithful to the taught cognitive task; a choice can test calculation or interpretation without requiring an extra written justification. `expected_response_shape` is one option ID. The single rubric criterion judges the selected option; never silently require a written reason.
 
 The renderer displays the question first, then the complete local premise, then one option per separated line. It emphasizes the entire question, shared context, local premise, and every option equally so required details are not visually demoted. Keep stored option text free of manual bold, HTML, answer ticks, or correctness annotations; the renderer applies uniform emphasis. The private key, evidence, and rubric are never rendered.
 
@@ -123,7 +123,7 @@ Before displaying a question:
    ```
 
 5. Do not add another question, subpart, explanation request, or scoring condition around the rendered output.
-6. Keep the rendered exercise-set ID visible. Bind learner answers by the delivery and clarification rules in `runtime-teaching-loop.md`; promotion alone is not display evidence. Pass the same promoted contract path to `update_learning_state.py`. The updater blocks pending, scored, or advancing exercise states when the contract is missing, invalid, stale against the blueprint hash, or inconsistent with the point, source fingerprint, or exercise-set ID.
+6. Keep the rendered exercise-set ID visible. Bind learner answers by the delivery and clarification rules in `SKILL.md`; promotion alone is not display evidence. Pass the same promoted contract path to `update_learning_state.py`. The updater blocks pending, scored, or advancing exercise states when the contract is missing, invalid, stale against the blueprint hash, or inconsistent with the point, source fingerprint, or exercise-set ID.
 
 ## Failure Handling
 

@@ -7,6 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
+from audit_course_workspace import audit_course
 from lesson_blueprints import validate_active_lesson
 from validate_teaching_blueprint import validate_blueprint
 from workspace_common import (
@@ -57,14 +58,12 @@ def fast_write_check(course_dir: Path) -> list[str]:
         "complete",
         "not_required",
     }:
-        errors.append("legacy workspace reconciliation is incomplete")
-    registry_errors = validate_active_lesson(course_dir)
-    if registry_errors:
-        errors.append("lesson blueprint registry is invalid: " + "; ".join(registry_errors))
+        errors.append("workspace migration is incomplete")
+    errors.extend(validate_active_lesson(course_dir))
     blueprint = active_blueprint_path(course_dir)
     errors.extend(validate_blueprint(blueprint))
     if metadata.get("teaching.blueprint.status", "") != "ready":
-        errors.append("course.yml does not record a promoted blueprint; teaching.blueprint.status must be ready")
+        errors.append("course.yml teaching.blueprint.status must be ready")
     return errors
 
 
@@ -78,10 +77,7 @@ def main() -> int:
         help="check only canonical, schema, migration, active manifest, and active blueprint invariants",
     )
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--turn", action="store_true", help="require ready and include the active teaching packet in JSON")
     args = parser.parse_args()
-    if args.turn and args.write_check:
-        parser.error("--turn requires a full audit")
     try:
         canonical, role, warnings = resolve_course(args.course_dir)
     except ValueError as error:
@@ -95,9 +91,8 @@ def main() -> int:
         if errors:
             parser.error("canonical workspace failed write check: " + "; ".join(errors))
     else:
-        from audit_course_workspace import audit_course
         report = audit_course(canonical)
-        if (args.turn or args.require_ready) and report["status"] != "ready":
+        if args.require_ready and report["status"] != "ready":
             parser.error(
                 f"canonical workspace is not ready: {report['status']} at {canonical}"
             )
@@ -109,14 +104,8 @@ def main() -> int:
         "allowed_mode": report["allowed_mode"],
         "warnings": warnings,
     }
-    if args.turn:
-        from prepare_lesson_runtime import turn_packet
-        try:
-            result["turn"] = turn_packet(canonical)
-        except (OSError, ValueError) as exc:
-            parser.error(str(exc))
-    if args.json or args.turn:
-        print(json.dumps(result, ensure_ascii=False, indent=None if args.turn else 2))
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print(f"Canonical course directory: {canonical}")
         print(f"Status: {report['status']}")

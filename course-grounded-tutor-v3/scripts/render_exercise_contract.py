@@ -7,7 +7,7 @@ import argparse
 from pathlib import Path
 
 from exercise_contract import (
-    print_exercise,
+    render_contract,
     validate_blueprint_binding,
     validate_contract_file,
 )
@@ -28,7 +28,7 @@ def main() -> int:
             print(f"ERROR: {error}")
         return 1
 
-    print_exercise(data)
+    print(render_contract(data), end="")
     return 0
 
 

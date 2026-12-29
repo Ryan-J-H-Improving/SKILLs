@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "kind": "user_highlight",
+  "locator": "<visible chat turn, selected excerpt or annotated PDF page/range>",
+  "selected_text": "<actual selected text or explicit note request, not an agent-invented summary>",
+  "point_id": "<stable-point-id>"
+}
