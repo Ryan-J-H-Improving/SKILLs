@@ -23,4 +23,4 @@
 
 同じプロジェクトで「前回の続きから」と伝えると再開できます。科目が曖昧な場合は確認を求めます。**資料、`.ai-course-tutor/`、個人の復習ノートは公開リポジトリに含めないでください。** 自動検証は記録の整合性を調べますが、説明内容の正しさを保証するものではありません。
 
-[Technical reference · English](./README.md#scripts) · [MIT](../LICENSE)
+[Technical reference · English](./README.md#scripts) · [MIT](../../LICENSE)

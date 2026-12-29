@@ -23,4 +23,4 @@
 
 같은 프로젝트에서 “지난번에 멈춘 곳부터 계속해 주세요”라고 하면 이어서 공부할 수 있습니다. 과목이 불분명하면 먼저 확인합니다. **강의 자료, `.ai-course-tutor/`, 개인 복습 노트를 공개 저장소에 올리지 마세요.** 자동 검증은 기록의 일관성을 확인하지만 설명의 정확성을 보장하지는 않습니다.
 
-[Technical reference · English](./README.md#scripts) · [MIT](../LICENSE)
+[Technical reference · English](./README.md#scripts) · [MIT](../../LICENSE)
