@@ -23,4 +23,4 @@
 
 Para retomar el curso, abre otro chat en el mismo proyecto y pide continuar desde donde lo dejaste. Si hay ambigüedad, el agente te pedirá confirmación. **No publiques el material del curso, `.ai-course-tutor/` ni los apuntes personales.** Las comprobaciones validan la coherencia de los registros, no la exactitud de todas las explicaciones.
 
-[Technical reference · English](./README.md#scripts) · [MIT](../LICENSE)
+[Technical reference · English](./README.md#scripts) · [MIT](../../LICENSE)

@@ -1,17 +1,17 @@
 # SKILLs
 
-**English** · [简体中文](./course-grounded-tutor-v4/README.zh-CN.md) · [日本語](./course-grounded-tutor-v4/README.ja.md) · [한국어](./course-grounded-tutor-v4/README.ko.md) · [Español](./course-grounded-tutor-v4/README.es.md)
+**English** · [简体中文](./Course%20Grounded%20Tutor/course-grounded-tutor-v4/README.zh-CN.md) · [日本語](./Course%20Grounded%20Tutor/course-grounded-tutor-v4/README.ja.md) · [한국어](./Course%20Grounded%20Tutor/course-grounded-tutor-v4/README.ko.md) · [Español](./Course%20Grounded%20Tutor/course-grounded-tutor-v4/README.es.md)
 
-**[Course Grounded Tutor](./course-grounded-tutor-v4)** builds short lessons from your slides and transcripts, then tests only the reasoning you have seen. Change the guide language above without changing your teaching or note language.
+**[Course Grounded Tutor](./Course%20Grounded%20Tutor/course-grounded-tutor-v4)** builds short lessons from your slides and transcripts, then tests only the reasoning you have seen. Change the guide language above without changing your teaching or note language.
 
 ## Skills
 
 | Skill | Description |
 | --- | --- |
-| [course-grounded-tutor-v4](./course-grounded-tutor-v4) | **Recommended: V4.1.0.** Automatic weekly consolidation into one exam digest, learner-highlighted notes with necessary context, validated images and clear error emphasis, plus grouped practice, validated runtimes and canonical workspace enforcement. |
-| [course-grounded-tutor-v3](./course-grounded-tutor-v3) | V3.12.0, the final V3 release. |
-| [course-grounded-tutor-v2](./course-grounded-tutor-v2) | Previous V2 workflow, retained for version history and comparison. |
-| [course-grounded-tutor](./course-grounded-tutor) | Original V1 workflow, retained as the first stable release. |
+| [course-grounded-tutor-v4](./Course%20Grounded%20Tutor/course-grounded-tutor-v4) | **Recommended: V4.1.0.** Automatic weekly consolidation into one exam digest, learner-highlighted notes with necessary context, validated images and clear error emphasis, plus grouped practice, validated runtimes and canonical workspace enforcement. |
+| [course-grounded-tutor-v3](./Course%20Grounded%20Tutor/course-grounded-tutor-v3) | V3.12.0, the final V3 release. |
+| [course-grounded-tutor-v2](./Course%20Grounded%20Tutor/course-grounded-tutor-v2) | Previous V2 workflow, retained for version history and comparison. |
+| [course-grounded-tutor](./Course%20Grounded%20Tutor/course-grounded-tutor) | Original V1 workflow, retained as the first stable release. |
 
 ## Current Release
 
@@ -32,10 +32,10 @@ These skills are built around problems such as:
 
 ## Repository Structure
 
-Each skill lives in its own folder:
+Each skill has a folder containing its installable versions:
 
 ```text
-skill-name/
+Course Grounded Tutor/course-grounded-tutor-v4/
   SKILL.md        # Main Codex skill instructions
   README.md      # Human-readable overview
   agents/         # Optional agent configuration
@@ -46,7 +46,7 @@ skill-name/
 
 ## Usage
 
-Clone or download this repository, then copy the versioned skill folder you want to use into your agent's skill directory.
+Clone or download this repository, then open the skill folder and copy only the versioned subfolder you want to use into your agent's skill directory.
 
 For example, to install the current release in Codex:
 

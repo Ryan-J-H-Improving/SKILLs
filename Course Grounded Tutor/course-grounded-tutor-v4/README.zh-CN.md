@@ -23,4 +23,4 @@
 
 在同一课程项目中新开聊天，说“从上次暂停处继续”即可。若课程身份不明确，智能体会先请你确认。课程资料、练习和学习记录保存在本地项目，**不要把 `.ai-course-tutor/` 或个人复习笔记上传到公共仓库**。校验能检查记录是否一致，不能保证每次解释都正确。
 
-[Technical reference · English](./README.md#scripts) · [MIT](../LICENSE)
+[Technical reference · English](./README.md#scripts) · [MIT](../../LICENSE)
